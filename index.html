@@ -2888,135 +2888,184 @@
         const biome = getBiomeAt(Math.floor((player.x + player.w * 0.5) / TILE));
         const night = isNight();
 
-        let topCol = '#1b67c9';
-        let midCol = '#58aee8';
-        let botCol = '#bde6ff';
+        let topCol = '#1554b8';
+        let midCol = '#4ea2e6';
+        let botCol = '#bae3ff';
 
         if (night) {
-          topCol = '#040914';
-          midCol = '#0c1a33';
-          botCol = '#172c4d';
+          topCol = '#030712';
+          midCol = '#09152b';
+          botCol = '#142644';
         } else if (dayTime >= 0.14 && dayTime < 0.24) {
-          topCol = '#2b4585';
-          midCol = '#c96b68';
-          botCol = '#fbd38d';
+          topCol = '#223774';
+          midCol = '#c85a68';
+          botCol = '#fcd38d';
         } else if (dayTime >= 0.62 && dayTime < 0.74) {
-          topCol = '#242966';
-          midCol = '#b84a5a';
-          botCol = '#f6ad55';
+          topCol = '#1e225c';
+          midCol = '#b54358';
+          botCol = '#f59e0b';
         } else if (biome === 'desert') {
-          topCol = '#2574b8';
-          midCol = '#7bc2e8';
-          botCol = '#fae09b';
+          topCol = '#1d68ad';
+          midCol = '#6eb8e3';
+          botCol = '#fde29b';
         } else if (biome === 'tundra') {
-          topCol = '#255891';
-          midCol = '#7eb7de';
-          botCol = '#d8f0fc';
+          topCol = '#1e4e85';
+          midCol = '#72add8';
+          botCol = '#d8f1ff';
+        } else if (biome === 'swamp') {
+          topCol = '#1e3a38';
+          midCol = '#3e6b5c';
+          botCol = '#9bc4a8';
+        } else if (biome === 'volcano') {
+          topCol = '#291218';
+          midCol = '#6b2324';
+          botCol = '#d96b27';
         }
 
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, Math.max(80, viewH * 0.72));
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, Math.max(80, viewH * 0.75));
         skyGrad.addColorStop(0, topCol);
         skyGrad.addColorStop(0.55, midCol);
         skyGrad.addColorStop(1, botCol);
         ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, viewW, viewH);
 
-        if (night || dayTime > 0.68 || dayTime < 0.17) {
-          for (let i = 0; i < 42; i++) {
-            const twinkle = 0.5 + 0.5 * Math.sin(worldTimeSec * 3.2 + i * 1.7);
-            if (twinkle < 0.22) continue;
-            const starX = Math.floor(((i * 67 + sx * 0.04) % viewW + viewW) % viewW);
-            const starY = Math.floor((i * 31) % Math.max(50, viewH * 0.45));
-            ctx.fillStyle = twinkle > 0.78 ? '#ffffff' : '#bae6fd';
-            ctx.fillRect(starX, starY, i % 5 === 0 ? 3 : 2, i % 5 === 0 ? 3 : 2);
+        if (night || dayTime > 0.66 || dayTime < 0.18) {
+          for (let i = 0; i < 68; i++) {
+            const twinkle = 0.5 + 0.5 * Math.sin(worldTimeSec * 3.1 + i * 1.9);
+            if (twinkle < 0.18) continue;
+            const starX = Math.floor(((i * 73 + sx * 0.03) % viewW + viewW) % viewW);
+            const starY = Math.floor((i * 29) % Math.max(55, viewH * 0.48));
+            ctx.fillStyle = twinkle > 0.8 ? '#ffffff' : (i % 3 === 0 ? '#fde68a' : '#bae6fd');
+            const sz = i % 7 === 0 ? 3 : 2;
+            ctx.fillRect(starX, starY, sz, sz);
+            if (i % 11 === 0 && twinkle > 0.72) {
+              ctx.fillRect(starX - 2, starY + 1, 7, 1);
+              ctx.fillRect(starX + 1, starY - 2, 1, 7);
+            }
           }
         }
 
-        const celestialX = Math.floor(viewW * 0.76);
+        const celestialX = Math.floor(viewW * 0.77);
         const celestialY = Math.floor(viewH * 0.15);
         if (!night) {
-          ctx.fillStyle = 'rgba(254, 240, 138, 0.24)';
-          ctx.fillRect(celestialX - 18, celestialY - 18, 36, 36);
+          ctx.fillStyle = 'rgba(254, 240, 138, 0.16)';
+          ctx.fillRect(celestialX - 24, celestialY - 24, 48, 48);
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.28)';
+          ctx.fillRect(celestialX - 17, celestialY - 17, 34, 34);
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(celestialX - 12, celestialY - 12, 24, 24);
           ctx.fillStyle = '#facc15';
-          ctx.fillRect(celestialX - 11, celestialY - 11, 22, 22);
+          ctx.fillRect(celestialX - 11, celestialY - 11, 21, 21);
           ctx.fillStyle = '#fef9c3';
-          ctx.fillRect(celestialX - 7, celestialY - 7, 14, 14);
+          ctx.fillRect(celestialX - 8, celestialY - 8, 12, 12);
         } else {
-          ctx.fillStyle = '#f1f5f9';
+          ctx.fillStyle = 'rgba(186, 230, 253, 0.14)';
+          ctx.fillRect(celestialX - 16, celestialY - 16, 32, 32);
+          ctx.fillStyle = '#e2e8f0';
           ctx.fillRect(celestialX - 10, celestialY - 10, 20, 20);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(celestialX - 9, celestialY - 9, 17, 17);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillRect(celestialX - 5, celestialY - 4, 4, 4);
+          ctx.fillRect(celestialX + 2, celestialY + 2, 3, 3);
           ctx.fillStyle = midCol;
-          ctx.fillRect(celestialX - 4, celestialY - 11, 15, 16);
+          ctx.fillRect(celestialX - 2, celestialY - 11, 14, 15);
         }
 
-        for (let c = 0; c < 6; c++) {
-          const drift = worldTimeSec * (3.5 + (c % 3) * 1.4);
-          const cloudX = Math.floor((((c * 115 + drift - sx * 0.12) % (viewW + 90)) + (viewW + 90)) % (viewW + 90) - 45);
-          const cloudY = Math.floor(24 + (c % 3) * 20);
-          ctx.fillStyle = night ? '#1e293b' : '#cbd5e1';
-          ctx.fillRect(cloudX, cloudY + 6, 34, 6);
-          ctx.fillStyle = night ? '#334155' : '#f8fafc';
-          ctx.fillRect(cloudX + 2, cloudY + 2, 30, 6);
-          ctx.fillRect(cloudX + 8, cloudY - 2, 16, 6);
+        for (let c = 0; c < 9; c++) {
+          const drift = worldTimeSec * (3.0 + (c % 4) * 1.3);
+          const cloudX = Math.floor((((c * 96 + drift - sx * 0.11) % (viewW + 110)) + (viewW + 110)) % (viewW + 110) - 55);
+          const cloudY = Math.floor(18 + (c % 4) * 17);
+          const shadeDark = night ? '#162033' : '#94a3b8';
+          const shadeMid = night ? '#24344d' : '#e2e8f0';
+          const shadeTop = night ? '#334869' : '#ffffff';
+          ctx.fillStyle = shadeDark;
+          ctx.fillRect(cloudX, cloudY + 7, 42, 6);
+          ctx.fillStyle = shadeMid;
+          ctx.fillRect(cloudX + 2, cloudY + 3, 38, 6);
+          ctx.fillRect(cloudX + 7, cloudY - 1, 24, 6);
+          ctx.fillRect(cloudX + 13, cloudY - 4, 12, 4);
+          ctx.fillStyle = shadeTop;
+          ctx.fillRect(cloudX + 8, cloudY - 1, 20, 3);
+          ctx.fillRect(cloudX + 14, cloudY - 3, 10, 2);
         }
 
         const horizonBase = Math.max(68, Math.round(SEA_LEVEL * TILE - sy));
-        if (horizonBase < viewH + 110) {
-          const farColor = night ? '#0a1426' : (biome === 'desert' ? '#c8873c' : (biome === 'tundra' ? '#6994ba' : '#356c63'));
-          ctx.fillStyle = farColor;
-          for (let px = 0; px < viewW; px += 3) {
-            const ref = px + sx * 0.18;
-            const h1 = Math.sin(ref * 0.011) * 24 + Math.cos(ref * 0.025) * 12;
-            const y1 = Math.floor(horizonBase - 42 - h1);
-            if (y1 < viewH) ctx.fillRect(px, y1, 3, viewH - y1);
-          }
-
-          const midColor = night ? '#112038' : (biome === 'desert' ? '#dfa04a' : (biome === 'tundra' ? '#95bfd9' : '#2c8554'));
-          const midHiColor = night ? '#1b3152' : (biome === 'desert' ? '#f0bc69' : (biome === 'tundra' ? '#cce9fa' : '#43a668'));
-          for (let px = 0; px < viewW; px += 3) {
-            const ref = px + sx * 0.36;
-            const h2 = Math.sin(ref * 0.02 + 1.4) * 16 + Math.cos(ref * 0.045) * 8;
-            const y2 = Math.floor(horizonBase - 22 - h2);
-            if (y2 < viewH) {
-              ctx.fillStyle = midColor;
-              ctx.fillRect(px, y2, 3, viewH - y2);
-              ctx.fillStyle = midHiColor;
-              ctx.fillRect(px, y2, 3, 3);
+        if (horizonBase < viewH + 120) {
+          const farColor = night ? '#081224' : (biome === 'desert' ? '#bf7b32' : (biome === 'tundra' ? '#5c87ad' : (biome === 'volcano' ? '#3b151a' : '#2d615b')));
+          const farRidge = night ? '#11223d' : (biome === 'desert' ? '#d49042' : (biome === 'tundra' ? '#7ea7cc' : (biome === 'volcano' ? '#572024' : '#3e7d75')));
+          for (let px = 0; px < viewW; px += 2) {
+            const ref = px + sx * 0.16;
+            const h1 = Math.sin(ref * 0.011) * 26 + Math.cos(ref * 0.025) * 13 + Math.sin(ref * 0.05) * 4;
+            const y1 = Math.floor(horizonBase - 46 - h1);
+            if (y1 < viewH) {
+              ctx.fillStyle = farColor;
+              ctx.fillRect(px, y1, 2, viewH - y1);
+              ctx.fillStyle = farRidge;
+              ctx.fillRect(px, y1, 2, 4);
             }
           }
 
-          const nearColor = night ? '#08101f' : (biome === 'desert' ? '#b8762e' : (biome === 'tundra' ? '#4d7a9c' : '#1e633b'));
-          ctx.fillStyle = nearColor;
-          for (let px = 0; px < viewW; px += 4) {
-            const ref = px + sx * 0.55;
-            const h3 = Math.sin(ref * 0.032 + 2.8) * 10;
-            const y3 = Math.floor(horizonBase - 8 - h3);
-            if (y3 < viewH) ctx.fillRect(px, y3, 4, viewH - y3);
+          const midColor = night ? '#0e1d36' : (biome === 'desert' ? '#d99641' : (biome === 'tundra' ? '#88b4d4' : (biome === 'volcano' ? '#4a1b1f' : '#26784c')));
+          const midHiColor = night ? '#1b3359' : (biome === 'desert' ? '#f3c16d' : (biome === 'tundra' ? '#d9f2ff' : (biome === 'volcano' ? '#9a3412' : '#4ab572')));
+          for (let px = 0; px < viewW; px += 2) {
+            const ref = px + sx * 0.34;
+            const h2 = Math.sin(ref * 0.02 + 1.4) * 18 + Math.cos(ref * 0.045) * 8 + Math.cos(ref * 0.09) * 3;
+            const y2 = Math.floor(horizonBase - 24 - h2);
+            if (y2 < viewH) {
+              ctx.fillStyle = midColor;
+              ctx.fillRect(px, y2, 2, viewH - y2);
+              ctx.fillStyle = midHiColor;
+              ctx.fillRect(px, y2, 2, 4);
+            }
+          }
 
-            const propSeed = Math.floor((ref + 12) / 28);
+          const nearColor = night ? '#060c18' : (biome === 'desert' ? '#ad6b26' : (biome === 'tundra' ? '#436d8e' : (biome === 'volcano' ? '#290e12' : '#185733')));
+          const nearTrim = night ? '#13233d' : (biome === 'desert' ? '#e5a650' : (biome === 'tundra' ? '#bae6fd' : (biome === 'volcano' ? '#ea580c' : '#2e8552')));
+          for (let px = 0; px < viewW; px += 3) {
+            const ref = px + sx * 0.56;
+            const h3 = Math.sin(ref * 0.032 + 2.8) * 11 + Math.sin(ref * 0.075) * 3;
+            const y3 = Math.floor(horizonBase - 9 - h3);
+            if (y3 < viewH) {
+              ctx.fillStyle = nearColor;
+              ctx.fillRect(px, y3, 3, viewH - y3);
+              ctx.fillStyle = nearTrim;
+              ctx.fillRect(px, y3, 3, 2);
+            }
+
+            const propSeed = Math.floor((ref + 12) / 24);
             const propMod = Math.abs(Math.sin(propSeed * 43.17));
-            if (px % 28 === 0 && propMod > 0.35) {
-              const basePropY = Math.floor(horizonBase - 8 - Math.sin(propSeed * 28 * 0.032 + 2.8) * 10);
-              if (biome === 'forest') {
-                ctx.fillRect(px + 1, basePropY - 12, 3, 12);
-                ctx.fillRect(px - 4, basePropY - 22, 13, 11);
-                ctx.fillRect(px - 2, basePropY - 27, 9, 6);
+            if (px % 24 === 0 && propMod > 0.32) {
+              const basePropY = Math.floor(horizonBase - 9 - (Math.sin(propSeed * 24 * 0.032 + 2.8) * 11 + Math.sin(propSeed * 24 * 0.075) * 3));
+              ctx.fillStyle = nearColor;
+              if (biome === 'forest' || biome === 'swamp') {
+                ctx.fillRect(px + 1, basePropY - 14, 3, 14);
+                ctx.fillRect(px - 5, basePropY - 24, 15, 11);
+                ctx.fillRect(px - 3, basePropY - 30, 11, 7);
+                ctx.fillStyle = nearTrim;
+                ctx.fillRect(px - 4, basePropY - 24, 12, 2);
+                ctx.fillRect(px - 2, basePropY - 30, 8, 2);
               } else if (biome === 'tundra') {
-                ctx.fillRect(px + 1, basePropY - 8, 3, 8);
-                ctx.fillRect(px - 5, basePropY - 14, 15, 6);
-                ctx.fillRect(px - 3, basePropY - 20, 11, 6);
-                ctx.fillRect(px - 1, basePropY - 25, 7, 5);
+                ctx.fillRect(px + 1, basePropY - 9, 3, 9);
+                ctx.fillRect(px - 6, basePropY - 15, 17, 6);
+                ctx.fillRect(px - 4, basePropY - 21, 13, 6);
+                ctx.fillRect(px - 2, basePropY - 27, 9, 6);
+                ctx.fillStyle = nearTrim;
+                ctx.fillRect(px - 5, basePropY - 15, 14, 2);
+                ctx.fillRect(px - 1, basePropY - 27, 6, 2);
               } else {
-                ctx.fillRect(px, basePropY - 16, 5, 16);
-                ctx.fillRect(px - 4, basePropY - 12, 4, 3);
-                ctx.fillRect(px - 4, basePropY - 15, 2, 4);
-                ctx.fillRect(px + 5, basePropY - 10, 4, 3);
-                ctx.fillRect(px + 7, basePropY - 13, 2, 4);
+                ctx.fillRect(px, basePropY - 18, 5, 18);
+                ctx.fillRect(px - 5, basePropY - 14, 5, 3);
+                ctx.fillRect(px - 5, basePropY - 18, 2, 5);
+                ctx.fillRect(px + 5, basePropY - 11, 5, 3);
+                ctx.fillRect(px + 8, basePropY - 15, 2, 5);
+                ctx.fillStyle = nearTrim;
+                ctx.fillRect(px + 1, basePropY - 18, 2, 16);
               }
             }
           }
         }
       }
-
 
       const TEXTURE_CACHE = new Map();
       const TEXTURE_GRID = 16;
@@ -3440,12 +3489,10 @@
 
         const speedRatio = Math.min(1, Math.abs(player.vx) / 72);
         const isMoving = speedRatio > 0.08;
+        const f = player.facing >= 0 ? 1 : -1;
 
-        const legW = 4;
-        const legH = 6;
-        const shoeH = 2;
-
-        const bodyY = py + (player.onGround && isMoving ? Math.round(Math.abs(Math.sin(player.walkPhase)) * 1) : 7);
+        const bodyBob = player.onGround && isMoving ? Math.round(Math.abs(Math.sin(player.walkPhase)) * 1.3) : 0;
+        const bodyY = py + 7 + bodyBob;
         const bodyH = 7;
         const hipY = bodyY + bodyH;
 
@@ -3454,93 +3501,105 @@
 
         const leftStepX = player.onGround && isMoving ? Math.round(strideSin * 3) : 0;
         const rightStepX = player.onGround && isMoving ? Math.round(-strideSin * 3) : 0;
-
         const leftLift = player.onGround && isMoving ? Math.min(2, Math.round(strideLift * 2)) : (player.onGround ? 0 : 1);
         const rightLift = player.onGround && isMoving ? Math.min(2, Math.round((1 - strideLift * 0.5) * 1.5)) : (player.onGround ? 0 : 1);
 
-        const leftBaseX = px + 4;
-        const rightBaseX = px + 10;
+        const pRect = (x, y, w, h, c) => {
+          ctx.fillStyle = c;
+          const rx = f > 0 ? (px + x) : (px + 18 - x - w);
+          ctx.fillRect(Math.floor(rx), Math.floor(y), Math.floor(w), Math.floor(h));
+        };
 
-        const drawSolidLeg = (baseX, stepX, lift, isFront) => {
+        const legW = 4;
+        const legH = 5;
+        const shoeH = 3;
+
+        const drawDetailedLeg = (baseX, stepX, lift, isFront) => {
           const lx = baseX + stepX;
           const ly = hipY - lift;
 
-          ctx.fillStyle = '#0f172a';
-          ctx.fillRect(lx - 1, ly, legW + 2, legH);
-
-          ctx.fillStyle = isFront ? '#2563eb' : '#1e3a8a';
-          ctx.fillRect(lx, ly + 1, legW, legH - 1);
-          ctx.fillStyle = isFront ? '#60a5fa' : '#3b82f6';
-          ctx.fillRect(lx + 1, ly + 1, 2, legH - 2);
+          pRect(lx - 1, ly, legW + 2, legH + shoeH, '#090d16');
+          pRect(lx, ly, legW, legH, isFront ? '#1d4ed8' : '#172554');
+          pRect(lx + 1, ly + 1, 2, legH - 1, isFront ? '#60a5fa' : '#2563eb');
+          pRect(lx, ly + 2, legW, 1, isFront ? '#93c5fd' : '#1d4ed8');
 
           const shoeY = ly + legH;
-          const shoeX = player.facing > 0 ? lx : lx - 1;
-          const shoeW = legW + 1;
-          ctx.fillStyle = '#0f172a';
-          ctx.fillRect(shoeX - 1, shoeY, shoeW + 2, shoeH + 1);
-          ctx.fillStyle = '#78350f';
-          ctx.fillRect(shoeX, shoeY, shoeW, shoeH);
-          ctx.fillStyle = '#b45309';
-          ctx.fillRect(player.facing > 0 ? shoeX + 2 : shoeX, shoeY, 3, 1);
+          pRect(lx - 1, shoeY, legW + 2, shoeH, '#451a03');
+          pRect(lx, shoeY, legW + 1, shoeH - 1, isFront ? '#92400e' : '#78350f');
+          pRect(lx + 1, shoeY, 3, 1, '#d97706');
+          pRect(lx + 2, shoeY + shoeH - 1, legW, 1, '#1e293b');
         };
 
-        if (player.facing >= 0) {
-          drawSolidLeg(leftBaseX, leftStepX, leftLift, false);
-          drawSolidLeg(rightBaseX, rightStepX, rightLift, true);
+        if (f > 0) {
+          drawDetailedLeg(4, leftStepX, leftLift, false);
+          drawDetailedLeg(10, rightStepX, rightLift, true);
         } else {
-          drawSolidLeg(rightBaseX, rightStepX, rightLift, false);
-          drawSolidLeg(leftBaseX, leftStepX, leftLift, true);
+          drawDetailedLeg(10, rightStepX, rightLift, false);
+          drawDetailedLeg(4, leftStepX, leftLift, true);
         }
 
-        ctx.fillStyle = SK.a;
-        ctx.fillRect(px + 4, bodyY, 10, bodyH);
-        ctx.fillStyle = SK.b;
-        ctx.fillRect(px + 5, bodyY + 1, 7, 4);
-        ctx.fillStyle = SK.c;
-        ctx.fillRect(px + 6, bodyY + 1, 3, 2);
-        ctx.fillStyle = '#78350f';
-        ctx.fillRect(px + 4, bodyY + 5, 10, 2);
-        ctx.fillStyle = '#facc15';
-        ctx.fillRect(px + (player.facing > 0 ? 10 : 6), bodyY + 5, 2, 2);
+        pRect(3, bodyY - 1, 12, bodyH + 2, '#090d16');
+        pRect(4, bodyY, 10, bodyH, SK.a);
+        pRect(5, bodyY + 1, 8, bodyH - 2, SK.b);
+        pRect(5, bodyY + 1, 4, 3, SK.c);
+        pRect(6, bodyY + 2, 2, 1, '#ffffff');
+        pRect(11, bodyY + 1, 2, bodyH - 2, SK.a);
+
+        if (player.armor > 0) {
+          const armCol = player.armor >= 20 ? '#38bdf8' : (player.armor >= 10 ? '#facc15' : '#cbd5e1');
+          const armHi = player.armor >= 20 ? '#e0f2fe' : (player.armor >= 10 ? '#fef9c3' : '#f8fafc');
+          pRect(3, bodyY - 1, 12, 3, armCol);
+          pRect(4, bodyY - 1, 10, 1, armHi);
+        }
+
+        pRect(4, bodyY + 5, 10, 2, '#451a03');
+        pRect(4, bodyY + 5, 10, 1, '#92400e');
+        pRect(10, bodyY + 5, 3, 2, '#eab308');
+        pRect(11, bodyY + 5, 1, 1, '#fef08a');
 
         const headY = bodyY - 7;
-        ctx.fillStyle = '#f59e0b';
-        ctx.fillRect(px + 4, headY, 10, 8);
-        ctx.fillStyle = SK.skin;
-        ctx.fillRect(px + 5, headY + 1, 8, 6);
+        pRect(3, headY - 1, 12, 9, '#090d16');
+        pRect(4, headY, 10, 7, SK.skin);
+        pRect(5, headY + 1, 8, 5, '#fde6c4');
+        pRect(4, headY + 5, 10, 2, '#d9a06b');
+        pRect(11, headY + 4, 2, 2, '#f87171');
 
-        ctx.fillStyle = SK.h1;
-        ctx.fillRect(px + 4, headY, 10, 3);
-        ctx.fillStyle = SK.h2;
-        ctx.fillRect(px + 5, headY, 8, 2);
-        if (player.facing < 0) {
-          ctx.fillRect(px + 12, headY + 2, 2, 4);
-        } else {
-          ctx.fillRect(px + 4, headY + 2, 2, 4);
-        }
+        pRect(3, headY - 1, 12, 3, SK.h1);
+        pRect(4, headY, 10, 2, SK.h2);
+        pRect(5, headY, 6, 1, '#ffffff');
+        pRect(3, headY + 1, 2, 5, SK.h1);
+        pRect(4, headY + 2, 1, 3, SK.h2);
+        pRect(13, headY + 1, 1, 2, SK.h1);
 
-        ctx.fillStyle = '#0f172a';
-        const eyeX = player.facing > 0 ? px + 10 : px + 6;
-        ctx.fillRect(eyeX, headY + 4, 2, 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(eyeX, headY + 4, 1, 1);
+        pRect(9, headY + 3, 3, 3, '#090d16');
+        pRect(10, headY + 3, 2, 2, '#f8fafc');
+        pRect(11, headY + 3, 1, 2, '#0284c7');
+        pRect(11, headY + 3, 1, 1, '#ffffff');
+        pRect(9, headY + 2, 3, 1, SK.h1);
+
+        const armSwing = player.swingTimer > 0
+          ? Math.round(Math.sin((1 - player.swingTimer / 0.2) * Math.PI) * 4)
+          : (isMoving ? Math.round(-strideSin * 2) : 0);
+        pRect(13, bodyY + 1 - armSwing, 4, 5, '#090d16');
+        pRect(14, bodyY + 1 - armSwing, 2, 4, SK.skin);
+        pRect(14, bodyY + 4 - armSwing, 2, 1, '#d9a06b');
 
         const swingAngle = player.swingTimer > 0 ? Math.sin((1 - player.swingTimer / 0.2) * Math.PI) : 0;
         const swingDy = Math.round(-swingAngle * 7);
-        const swingDx = Math.round(swingAngle * 4 * player.facing);
+        const swingDx = Math.round(swingAngle * 4 * f);
 
-        ctx.fillStyle = '#fcd34d';
-        ctx.fillRect(player.facing > 0 ? px + 13 : px + 2, bodyY + 2, 3, 4);
-
-        const hx = (player.facing > 0 ? px + 14 : px + 0) + swingDx;
+        const hx = (f > 0 ? px + 14 : px + 0) + swingDx;
         const hy = bodyY + 1 + swingDy;
         const slot = player.attackShow > 0 ? 'sword' : selectedSlot;
         const tc = ['', '#f97316', '#e2e8f0', '#facc15', '#22d3ee'];
         const th = ['', '#fdba74', '#ffffff', '#fef9c3', '#cffafe'];
-        const f = player.facing;
-        const B = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(f > 0 ? hx + x : hx + 3 - x - w, hy + y, w, h); };
+        const B = (x, y, w, h, c) => {
+          ctx.fillStyle = c;
+          ctx.fillRect(Math.floor(f > 0 ? hx + x : hx + 3 - x - w), Math.floor(hy + y), Math.floor(w), Math.floor(h));
+        };
         if (slot === 'sword') {
           const k = player.swordTier;
+          B(0, 4, 4, 6, '#090d16');
           B(1, 5, 2, 4, '#92400e'); B(-1, 4, 6, 1, '#78350f'); B(1, -5, 2, 9, tc[k]); B(1, -5, 1, 9, th[k]); B(1, -6, 2, 1, th[k]);
         } else if (slot === 'plank') { B(0, 2, 6, 6, '#c28644'); B(0, 4, 6, 1, '#92602a'); B(1, 2, 4, 1, '#e0a45c'); }
         else if (slot === 'bow') { B(0, -3, 2, 12, '#92400e'); B(2, -2, 1, 10, '#e5e7eb'); B(-1, -2, 2, 2, '#b45309'); B(-1, 7, 2, 2, '#b45309'); }
@@ -3552,6 +3611,7 @@
         } else if (slot === 'platform') { B(0, 4, 7, 2, '#b47b3e'); B(0, 4, 7, 1, '#d9a05b'); }
         else {
           const k = player.pickaxeTier;
+          B(0, 0, 4, 10, '#090d16');
           B(1, 1, 2, 8, '#92400e'); B(-2, -1, 8, 2, tc[k]); B(-2, 1, 2, 2, tc[k]); B(4, 1, 2, 2, tc[k]); B(-1, -1, 6, 1, th[k]);
         }
       }
@@ -3565,19 +3625,30 @@
         const r = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(px + (m.dir > 0 ? x : m.w - x - w), py + y, w, h); };
         if (!m.fly) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(px + 1, py + m.h - 1, m.w - 2, 2); }
         if (m.kind === 'deer') {
-          r(4, 12, 3, 6 - (step > 0 ? 1 : 0), '#451a03'); r(7, 12, 2, 6 - (step < 0 ? 1 : 0), '#5b2a08');
-          r(13, 12, 3, 6 - (step < 0 ? 1 : 0), '#451a03'); r(16, 12, 2, 6 - (step > 0 ? 1 : 0), '#5b2a08');
-          r(3, 6, 14, 8, '#b46928'); r(4, 6, 12, 2, '#d18a3c'); r(4, 11, 12, 3, '#fde7c2');
-          r(7, 8, 2, 2, '#fef3c7'); r(11, 9, 2, 2, '#fef3c7'); r(1, 6, 3, 3, '#fff7e6');
-          r(14, 3, 4, 6, '#b46928'); r(16, 2, 6, 5, '#c27832'); r(20, 4, 2, 3, '#7a4a1f'); r(21, 4, 1, 1, '#111827');
-          r(15, 1, 2, 2, '#c27832'); r(17, -2, 1, 4, '#fde68a'); r(19, -3, 1, 5, '#fde68a'); r(18, -1, 3, 1, '#fde68a');
-          r(18, 3, 1, 2, '#0f172a');
+          const l1 = step > 0 ? 1 : 0, l2 = step < 0 ? 1 : 0;
+          r(3, 12, 4, 6 - l1, '#291003'); r(4, 12, 2, 5 - l1, '#5c2c0d'); r(4, 17 - l1, 2, 1, '#090d16');
+          r(7, 12, 3, 6 - l2, '#1f0c02'); r(8, 12, 2, 5 - l2, '#78350f');
+          r(13, 12, 4, 6 - l2, '#291003'); r(14, 12, 2, 5 - l2, '#5c2c0d'); r(14, 17 - l2, 2, 1, '#090d16');
+          r(16, 12, 3, 6 - l1, '#1f0c02'); r(17, 12, 2, 5 - l1, '#78350f');
+          r(2, 5, 16, 9, '#291003'); r(3, 6, 14, 7, '#b46928'); r(4, 6, 12, 2, '#d98a3c'); r(5, 6, 9, 1, '#f3b263');
+          r(4, 11, 12, 2, '#fde7c2'); r(5, 12, 10, 1, '#f5d0a9');
+          r(7, 8, 2, 2, '#fef9c3'); r(10, 7, 2, 2, '#fef9c3'); r(12, 9, 2, 2, '#fef9c3');
+          r(0, 5, 3, 4, '#78350f'); r(0, 6, 3, 3, '#fff7e6'); r(1, 7, 2, 1, '#e2e8f0');
+          r(14, 2, 5, 7, '#92400e'); r(15, 3, 4, 5, '#c27832'); r(16, 2, 6, 5, '#d98a3c');
+          r(20, 4, 3, 3, '#7a4a1f'); r(21, 5, 2, 2, '#9a5b28'); r(22, 4, 1, 1, '#090d16');
+          r(15, 0, 2, 2, '#b46928'); r(16, 1, 1, 1, '#fda4af');
+          r(17, -3, 1, 5, '#fef08a'); r(19, -4, 1, 6, '#fef08a'); r(18, -2, 3, 1, '#fde047'); r(20, -4, 1, 2, '#fde047');
+          r(18, 3, 2, 2, '#090d16'); r(19, 3, 1, 1, '#ffffff');
         } else if (m.kind === 'hare') {
-          const o = g ? -Math.max(0, Math.round(Math.sin(t) * 2)) : -1;
-          r(2, 11, 4, 3, '#8a7863'); r(10, 11, 3, 3, '#8a7863');
-          r(2, 6 + o, 10, 6, '#b8a58e'); r(3, 7 + o, 8, 4, '#f1e7d8'); r(0, 7 + o, 3, 3, '#ffffff');
-          r(10, 4 + o, 5, 5, '#d9c9b0'); r(10, 0 + o, 2, 5, '#d9c9b0'); r(12, 1 + o, 2, 4, '#d9c9b0'); r(11, 1 + o, 1, 3, '#f9a8d4');
-          r(13, 5 + o, 1, 2, '#0f172a'); r(15, 6 + o, 1, 1, '#f472b6');
+          const o = g ? -Math.max(0, Math.round(Math.sin(t) * 2.2)) : -1;
+          r(1, 11, 5, 3, '#5c4b3b'); r(2, 11, 4, 2, '#9e8972'); r(2, 13, 4, 1, '#292524');
+          r(10, 11, 4, 3, '#4a3c2f'); r(11, 11, 3, 2, '#8a7863');
+          r(1, 5 + o, 12, 7, '#4a3c2f'); r(2, 6 + o, 10, 5, '#b8a58e'); r(3, 6 + o, 8, 2, '#d6c5ae');
+          r(3, 9 + o, 8, 2, '#f7efe3'); r(0, 6 + o, 3, 4, '#e2e8f0'); r(0, 7 + o, 2, 2, '#ffffff');
+          r(10, 3 + o, 6, 6, '#8a7863'); r(11, 4 + o, 5, 4, '#dfd0b8'); r(12, 4 + o, 3, 2, '#f5ece0');
+          r(10, -1 + o, 2, 5, '#786652'); r(10, 0 + o, 2, 4, '#dfd0b8'); r(11, 0 + o, 1, 3, '#f9a8d4');
+          r(12, 0 + o, 2, 5, '#8a7863'); r(13, 1 + o, 2, 4, '#dfd0b8'); r(13, 1 + o, 1, 3, '#f472b6');
+          r(13, 5 + o, 2, 2, '#090d16'); r(14, 5 + o, 1, 1, '#ffffff'); r(15, 6 + o, 2, 1, '#f472b6');
         } else if (m.kind === 'slime') {
           const sq = g ? Math.round(Math.sin(t) * 1.5) : -1;
           const h2 = 11 + sq; const y0 = m.h - h2;
@@ -3665,12 +3736,19 @@
           r(6, 7, 12, 11, '#7c3f14'); r(8, 9, 8, 7, '#9a5220'); r(0, 8, 6, 3, '#7c3f14'); r(18, 8, 6, 3, '#7c3f14');
           r(2, 0, 20, 8, '#15803d'); r(5, -2, 14, 4, '#22c55e'); r(14, 4, 2, 2, '#facc15');
         } else if (m.kind === 'fish') {
-          const tw = Math.round(Math.sin(t * 2.5) * 1.5);
-          r(0, 1 + tw, 3, 4, '#0284c7'); r(3, 0, 5, 6, '#38bdf8'); r(3, 4, 5, 2, '#e0f2fe'); r(8, 2, 1, 1, '#0f172a');
+          const tw = Math.round(Math.sin(t * 2.6) * 1.6);
+          r(0, 0 + tw, 3, 6, '#0369a1'); r(0, 1 + tw, 2, 4, '#38bdf8');
+          r(3, -1, 4, 1, '#0284c7'); r(4, -2, 2, 1, '#7dd3fc');
+          r(2, 0, 7, 6, '#0369a1'); r(3, 1, 5, 3, '#38bdf8'); r(4, 1, 3, 1, '#bae6fd');
+          r(3, 4, 5, 2, '#e0f2fe'); r(4, 3, 2, 1, '#f97316');
+          r(7, 1, 2, 2, '#ffffff'); r(8, 2, 1, 1, '#090d16');
         } else if (m.kind === 'frog') {
-          const j = g ? 0 : -2;
-          r(1, 5 + j, 5, 5, '#16a34a'); r(6, 3 + j, 7, 6, '#4ade80'); r(7, 7 + j, 6, 2, '#bbf7d0');
-          r(9, 1 + j, 2, 2, '#16a34a'); r(11, 1 + j, 2, 2, '#16a34a'); r(10, 1 + j, 1, 1, '#fff'); r(12, 1 + j, 1, 1, '#fff');
+          const j = g ? 0 : -2.2;
+          r(0, 6 + j, 5, 4, '#14532d'); r(1, 6 + j, 4, 3, '#22c55e'); r(1, 9 + j, 4, 1, '#15803d');
+          r(5, 3 + j, 8, 6, '#14532d'); r(6, 4 + j, 6, 4, '#4ade80'); r(6, 4 + j, 5, 2, '#86efac');
+          r(6, 8 + j, 7, 2, '#dcfce7'); r(8, 6 + j, 2, 1, '#15803d');
+          r(8, 0 + j, 3, 3, '#15803d'); r(9, 1 + j, 2, 2, '#4ade80'); r(10, 1 + j, 1, 1, '#090d16'); r(9, 1 + j, 1, 1, '#ffffff');
+          r(11, 0 + j, 3, 3, '#15803d'); r(12, 1 + j, 2, 2, '#4ade80'); r(13, 1 + j, 1, 1, '#090d16'); r(12, 1 + j, 1, 1, '#ffffff');
         } else if (m.kind === 'skeleton') {
           r(3, 13, 2, 7 - (step > 0 ? 1 : 0), '#cbd5e1'); r(7, 13, 2, 7 - (step < 0 ? 1 : 0), '#cbd5e1');
           r(3, 7, 6, 6, '#e5e7eb'); r(5, 8, 2, 4, '#64748b'); r(9, 7, 2, 5, '#e5e7eb');
@@ -3684,18 +3762,42 @@
           r(3, y0, 12, 2, '#c2410c'); r(1, y0 + 2, 16, h2 - 2, '#f97316'); r(4, y0 + 3, 10, h2 - 5, '#facc15'); r(6, y0 + 5, 6, 3, '#fef9c3');
           r(10, y0 + 4, 2, 3, '#1e1b4b'); r(13, y0 + 4, 2, 3, '#1e1b4b');
         } else if (m.kind === 'cow') {
-          r(4, 11, 3, 5 - (step > 0 ? 1 : 0), '#3f2e21'); r(8, 11, 2, 5 - (step < 0 ? 1 : 0), '#5c4332');
-          r(14, 11, 3, 5 - (step < 0 ? 1 : 0), '#3f2e21'); r(17, 11, 2, 5 - (step > 0 ? 1 : 0), '#5c4332');
-          r(3, 5, 15, 7, '#f8fafc'); r(5, 6, 4, 4, '#292524'); r(12, 7, 4, 3, '#292524'); r(1, 6, 2, 4, '#f8fafc');
-          r(16, 2, 6, 6, '#f8fafc'); r(17, 1, 2, 2, '#d6d3d1'); r(20, 1, 2, 2, '#d6d3d1'); r(20, 4, 1, 2, '#0f172a'); r(18, 6, 4, 2, '#fbcfe8');
+          const l1 = step > 0 ? 1 : 0, l2 = step < 0 ? 1 : 0;
+          r(3, 11, 4, 5 - l1, '#1c1917'); r(4, 11, 2, 4 - l1, '#f8fafc'); r(4, 15 - l1, 2, 1, '#292524');
+          r(8, 11, 3, 5 - l2, '#1c1917'); r(8, 11, 2, 4 - l2, '#292524');
+          r(14, 11, 4, 5 - l2, '#1c1917'); r(15, 11, 2, 4 - l2, '#f8fafc'); r(15, 15 - l2, 2, 1, '#292524');
+          r(17, 11, 3, 5 - l1, '#1c1917'); r(17, 11, 2, 4 - l1, '#e2e8f0');
+          r(2, 4, 17, 8, '#1c1917'); r(3, 5, 15, 6, '#f8fafc'); r(3, 5, 15, 2, '#ffffff'); r(3, 10, 15, 1, '#cbd5e1');
+          r(5, 5, 5, 5, '#292524'); r(6, 6, 3, 3, '#1c1917'); r(12, 7, 4, 3, '#292524');
+          r(10, 11, 3, 2, '#fbcfe8'); r(11, 12, 1, 1, '#f472b6');
+          r(0, 6, 3, 4, '#e2e8f0'); r(0, 7, 2, 2, '#ffffff');
+          r(15, 1, 8, 7, '#1c1917'); r(16, 2, 6, 5, '#f8fafc'); r(16, 2, 6, 2, '#ffffff');
+          r(17, 0, 2, 2, '#e7e5e4'); r(17, 0, 1, 1, '#ffffff'); r(20, 0, 2, 2, '#d6d3d1');
+          r(15, 3, 2, 2, '#292524'); r(20, 4, 2, 2, '#090d16'); r(21, 4, 1, 1, '#ffffff');
+          r(17, 6, 5, 2, '#f9a8d4'); r(18, 7, 3, 1, '#fbcfe8'); r(20, 6, 1, 1, '#9d174d');
         } else if (m.kind === 'scorpion') {
-          for (let i = 0; i < 3; i++) r(4 + i * 4, 6, 2, 4, '#78350f');
-          r(3, 3, 11, 4, '#b45309'); r(12, 2, 4, 3, '#d97706'); r(15, 1, 2, 2, '#ef4444'); r(15, 4, 2, 2, '#ef4444');
-          r(1, 1, 3, 3, '#92400e'); r(0, 0, 2, 2, '#dc2626');
+          const tailLift = Math.round(Math.sin(t * 2.2) * 1.5);
+          for (let i = 0; i < 4; i++) {
+            const legDy = (((i + (step > 0 ? 1 : 0)) % 2) ? 1 : 0);
+            r(4 + i * 3, 6, 2, 4 + legDy, '#451a03'); r(4 + i * 3, 6, 1, 3, '#d97706');
+          }
+          r(3, 3, 11, 4, '#451a03'); r(4, 3, 9, 3, '#b45309'); r(4, 3, 8, 1, '#f59e0b');
+          r(12, 2, 5, 4, '#78350f'); r(13, 2, 3, 3, '#d97706');
+          r(15, 1, 2, 2, '#ef4444'); r(16, 1, 1, 1, '#fef08a');
+          r(15, 4, 2, 2, '#ef4444'); r(16, 4, 1, 1, '#fef08a');
+          r(1, 1, 3, 3, '#92400e'); r(0, 0, 3, 2, '#dc2626'); r(0, -1, 2, 1, '#f87171');
+          r(2, -1 + tailLift, 2, 2, '#b45309'); r(1, -3 + tailLift, 2, 2, '#dc2626'); r(0, -4 + tailLift, 2, 2, '#facc15');
         } else if (m.kind === 'bear') {
-          r(4, 14, 5, 6 - (step > 0 ? 1 : 0), '#cbd5e1'); r(16, 14, 5, 6 - (step < 0 ? 1 : 0), '#cbd5e1');
-          r(2, 4, 21, 11, '#f8fafc'); r(4, 5, 17, 4, '#ffffff'); r(19, 3, 7, 7, '#f8fafc');
-          r(20, 1, 3, 3, '#e2e8f0'); r(24, 5, 2, 2, '#0f172a'); r(22, 5, 1, 2, '#0f172a');
+          const l1 = step > 0 ? 1 : 0, l2 = step < 0 ? 1 : 0;
+          r(3, 14, 6, 6 - l1, '#475569'); r(4, 14, 4, 5 - l1, '#e2e8f0'); r(3, 19 - l1, 6, 1, '#1e293b');
+          r(15, 14, 6, 6 - l2, '#475569'); r(16, 14, 4, 5 - l2, '#e2e8f0'); r(15, 19 - l2, 6, 1, '#1e293b');
+          r(1, 3, 23, 12, '#475569'); r(2, 4, 21, 10, '#f1f5f9'); r(3, 4, 19, 4, '#ffffff'); r(2, 12, 21, 2, '#cbd5e1');
+          r(0, 4, 2, 3, '#e2e8f0');
+          r(18, 2, 8, 8, '#475569'); r(19, 3, 7, 6, '#f8fafc'); r(19, 3, 6, 3, '#ffffff');
+          r(19, 0, 3, 3, '#94a3b8'); r(20, 1, 2, 2, '#f8fafc'); r(22, 1, 2, 2, '#cbd5e1');
+          r(24, 5, 2, 2, '#090d16'); r(25, 5, 1, 1, '#ffffff');
+          r(22, 5, 2, 2, '#090d16'); r(23, 5, 1, 1, '#ffffff');
+          r(25, 7, 2, 2, '#090d16'); r(25, 7, 1, 1, '#475569');
         } else {
           ctx.fillStyle = m.color || '#f43f5e';
           ctx.fillRect(px, py, m.w, m.h);
