@@ -3017,311 +3017,420 @@
         }
       }
 
-      function drawTilePixelArt(id, px, py, timeSec) {
+
+      const TEXTURE_CACHE = new Map();
+      const TEXTURE_GRID = 16;
+
+      function hash2D(x, y, seed) {
+        let h = (x * 374761393 + y * 668265263 + seed * 1442695041) | 0;
+        h = ((h ^ (h >> 13)) * 1274126177) | 0;
+        return ((h ^ (h >> 16)) >>> 0) / 4294967295;
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean, 16);
+        return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+      }
+
+      function shadeHex(hex, factor) {
+        const [r, g, b] = hexToRgb(hex);
+        const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+        return `rgb(${clamp(r * factor)}, ${clamp(g * factor)}, ${clamp(b * factor)})`;
+      }
+
+      function makeOffscreenTile(size, drawFn) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const g = c.getContext('2d');
+        g.imageSmoothingEnabled = false;
+        drawFn(g, size);
+        return c;
+      }
+
+      function paintNoisyBlock(g, size, baseHex, seed, opts = {}) {
+        const cell = size / TEXTURE_GRID;
+        g.fillStyle = baseHex;
+        g.fillRect(0, 0, size, size);
+
+        const grainStrength = opts.grain ?? 0.14;
+        for (let gy = 0; gy < TEXTURE_GRID; gy++) {
+          for (let gx = 0; gx < TEXTURE_GRID; gx++) {
+            const n = hash2D(gx, gy, seed);
+            if (n < 0.36) {
+              const shade = 1 - grainStrength * (0.4 + (0.36 - n) * 1.6);
+              g.fillStyle = shadeHex(baseHex, shade);
+              g.fillRect(gx * cell, gy * cell, Math.ceil(cell), Math.ceil(cell));
+            } else if (n > 0.68) {
+              const hi = 1 + grainStrength * (0.35 + (n - 0.68) * 1.5);
+              g.fillStyle = shadeHex(baseHex, hi);
+              g.fillRect(gx * cell, gy * cell, Math.ceil(cell), Math.ceil(cell));
+            }
+          }
+        }
+
+        if (opts.bevel !== false) {
+          g.fillStyle = 'rgba(255, 255, 255, 0.12)';
+          g.fillRect(0, 0, size, Math.max(1, Math.round(cell * 0.6)));
+          g.fillRect(0, 0, Math.max(1, Math.round(cell * 0.6)), size);
+          g.fillStyle = 'rgba(0, 0, 0, 0.22)';
+          g.fillRect(0, size - Math.max(1, Math.round(cell * 0.7)), size, Math.max(1, Math.round(cell * 0.7)));
+          g.fillRect(size - Math.max(1, Math.round(cell * 0.7)), 0, Math.max(1, Math.round(cell * 0.7)), size);
+        }
+      }
+
+      function paintOreVeins(g, size, seed, darkHex, midHex, lightHex, crystal = false) {
+        const s = size / 24;
+        const px = (x, y, w, h, col) => {
+          g.fillStyle = col;
+          g.fillRect(Math.round(x * s), Math.round(y * s), Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s)));
+        };
+
+        if (crystal) {
+          px(5, 4, 6, 13, darkHex);
+          px(13, 7, 6, 12, darkHex);
+          px(6, 5, 4, 11, midHex);
+          px(14, 8, 4, 10, midHex);
+          px(7, 5, 2, 7, lightHex);
+          px(15, 8, 2, 5, lightHex);
+          return;
+        }
+
+        const v1x = 3 + Math.floor(hash2D(1, 2, seed) * 3);
+        const v1y = 3 + Math.floor(hash2D(2, 3, seed) * 3);
+        const v2x = 12 + Math.floor(hash2D(3, 4, seed) * 3);
+        const v2y = 12 + Math.floor(hash2D(4, 5, seed) * 3);
+
+        px(v1x, v1y, 7, 6, darkHex);
+        px(v1x + 1, v1y + 1, 5, 4, midHex);
+        px(v1x + 2, v1y + 1, 2, 2, lightHex);
+
+        px(v2x, v2y, 7, 6, darkHex);
+        px(v2x + 1, v2y + 1, 5, 4, midHex);
+        px(v2x + 2, v2y + 1, 2, 2, lightHex);
+      }
+
+      function getTileTexture(id, animFrame = 0) {
+        const key = `${id}:${animFrame}`;
+        if (TEXTURE_CACHE.has(key)) return TEXTURE_CACHE.get(key);
+
+        const size = TILE;
+        let tex = null;
+
         switch (id) {
           case TILE_ID.GRASS: {
-            ctx.fillStyle = '#5c3c22';
-            ctx.fillRect(px, py, TILE, TILE);
-            ctx.fillStyle = '#452b16';
-            ctx.fillRect(px + 3, py + 10, 5, 4);
-            ctx.fillRect(px + 14, py + 15, 6, 5);
-            ctx.fillRect(px + 9, py + 20, 4, 3);
-            ctx.fillStyle = '#754e2e';
-            ctx.fillRect(px + 12, py + 9, 4, 3);
-            ctx.fillRect(px + 2, py + 17, 5, 3);
-            ctx.fillStyle = '#218236';
-            ctx.fillRect(px, py, TILE, 8);
-            ctx.fillStyle = '#33ad49';
-            ctx.fillRect(px, py, TILE, 5);
-            ctx.fillStyle = '#6be06e';
-            ctx.fillRect(px + 1, py + 1, 9, 2);
-            ctx.fillRect(px + 13, py + 1, 8, 2);
-            ctx.fillStyle = '#2ea644';
-            ctx.fillRect(px + 2, py + 8, 3, 3);
-            ctx.fillRect(px + 10, py + 8, 2, 4);
-            ctx.fillRect(px + 18, py + 8, 3, 3);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              paintNoisyBlock(g, sz, '#5c3c22', 101, { grain: 0.16, bevel: false });
+              const topH = Math.round(sz * 0.34);
+              g.fillStyle = '#218236';
+              g.fillRect(0, 0, sz, topH);
+              g.fillStyle = '#33ad49';
+              g.fillRect(0, 0, sz, Math.max(2, Math.round(topH * 0.65)));
+              g.fillStyle = '#6be06e';
+              g.fillRect(Math.round(sz * 0.05), 1, Math.round(sz * 0.36), Math.max(1, Math.round(sz * 0.08)));
+              g.fillRect(Math.round(sz * 0.54), 1, Math.round(sz * 0.32), Math.max(1, Math.round(sz * 0.08)));
+              g.fillStyle = '#2ea644';
+              const bladeW = Math.max(2, Math.round(sz * 0.11));
+              g.fillRect(Math.round(sz * 0.1), topH, bladeW, Math.round(sz * 0.14));
+              g.fillRect(Math.round(sz * 0.42), topH, Math.max(2, Math.round(sz * 0.08)), Math.round(sz * 0.18));
+              g.fillRect(Math.round(sz * 0.75), topH, bladeW, Math.round(sz * 0.13));
+            });
             break;
           }
           case TILE_ID.DIRT: {
-            ctx.fillStyle = '#5e3e24';
-            ctx.fillRect(px, py, TILE, TILE);
-            ctx.fillStyle = '#472d18';
-            ctx.fillRect(px + 2, py + 3, 6, 5);
-            ctx.fillRect(px + 14, py + 13, 7, 6);
-            ctx.fillRect(px + 5, py + 18, 5, 4);
-            ctx.fillStyle = '#7a5233';
-            ctx.fillRect(px + 11, py + 4, 6, 4);
-            ctx.fillRect(px + 16, py + 10, 4, 3);
-            ctx.fillStyle = '#946844';
-            ctx.fillRect(px + 12, py + 5, 2, 2);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              paintNoisyBlock(g, sz, '#634125', 202, { grain: 0.18, bevel: false });
+              g.fillStyle = 'rgba(40, 22, 9, 0.35)';
+              g.fillRect(Math.round(sz * 0.15), Math.round(sz * 0.22), Math.round(sz * 0.2), Math.round(sz * 0.14));
+              g.fillRect(Math.round(sz * 0.58), Math.round(sz * 0.62), Math.round(sz * 0.24), Math.round(sz * 0.16));
+            });
             break;
           }
           case TILE_ID.STONE: {
-            ctx.fillStyle = '#5c6678';
-            ctx.fillRect(px, py, TILE, TILE);
-            ctx.fillStyle = '#424b5c';
-            ctx.fillRect(px + 1, py + 12, 10, 9);
-            ctx.fillRect(px + 13, py + 2, 9, 8);
-            ctx.fillRect(px + 11, py + 15, 11, 7);
-            ctx.fillStyle = '#7e899c';
-            ctx.fillRect(px + 2, py + 2, 8, 4);
-            ctx.fillRect(px + 14, py + 11, 7, 3);
-            ctx.fillStyle = '#a3aec2';
-            ctx.fillRect(px + 3, py + 3, 4, 2);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              paintNoisyBlock(g, sz, '#5c6678', 303, { grain: 0.16, bevel: false });
+              g.fillStyle = '#424b5c';
+              g.fillRect(Math.round(sz * 0.06), Math.round(sz * 0.52), Math.round(sz * 0.38), Math.round(sz * 0.34));
+              g.fillRect(Math.round(sz * 0.52), Math.round(sz * 0.1), Math.round(sz * 0.36), Math.round(sz * 0.3));
+              g.fillStyle = '#8b96ab';
+              g.fillRect(Math.round(sz * 0.1), Math.round(sz * 0.1), Math.round(sz * 0.32), Math.round(sz * 0.14));
+              g.fillRect(Math.round(sz * 0.56), Math.round(sz * 0.56), Math.round(sz * 0.28), Math.round(sz * 0.12));
+            });
             break;
           }
           case TILE_ID.SAND: {
-            ctx.fillStyle = '#e0b358';
-            ctx.fillRect(px, py, TILE, TILE);
-            ctx.fillStyle = '#c7963c';
-            ctx.fillRect(px + 2, py + 7, 9, 2);
-            ctx.fillRect(px + 12, py + 17, 10, 2);
-            ctx.fillStyle = '#f2ce79';
-            ctx.fillRect(px + 3, py + 3, 8, 3);
-            ctx.fillRect(px + 12, py + 12, 9, 3);
-            ctx.fillStyle = '#fff0bd';
-            ctx.fillRect(px + 4, py + 4, 4, 1);
-            ctx.fillRect(px + 14, py + 13, 4, 1);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              paintNoisyBlock(g, sz, '#e0b358', 404, { grain: 0.15, bevel: false });
+              g.fillStyle = '#c7963c';
+              g.fillRect(Math.round(sz * 0.1), Math.round(sz * 0.32), Math.round(sz * 0.36), Math.max(1, Math.round(sz * 0.08)));
+              g.fillRect(Math.round(sz * 0.5), Math.round(sz * 0.72), Math.round(sz * 0.38), Math.max(1, Math.round(sz * 0.08)));
+              g.fillStyle = '#fff0bd';
+              g.fillRect(Math.round(sz * 0.18), Math.round(sz * 0.16), Math.round(sz * 0.22), Math.max(1, Math.round(sz * 0.06)));
+            });
             break;
           }
           case TILE_ID.SNOW: {
-            ctx.fillStyle = '#566173';
-            ctx.fillRect(px, py, TILE, TILE);
-            ctx.fillStyle = '#404959';
-            ctx.fillRect(px + 4, py + 14, 14, 8);
-            ctx.fillStyle = '#9ecae6';
-            ctx.fillRect(px, py + 7, TILE, 3);
-            ctx.fillStyle = '#e3f4ff';
-            ctx.fillRect(px, py, TILE, 8);
-
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(px + 2, py + 1, 9, 3);
-            ctx.fillRect(px + 13, py + 2, 8, 3);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              paintNoisyBlock(g, sz, '#566173', 505, { grain: 0.14, bevel: false });
+              const capH = Math.round(sz * 0.36);
+              g.fillStyle = '#9ecae6';
+              g.fillRect(0, capH, sz, Math.max(2, Math.round(sz * 0.12)));
+              g.fillStyle = '#e3f4ff';
+              g.fillRect(0, 0, sz, capH);
+              g.fillStyle = '#ffffff';
+              g.fillRect(Math.round(sz * 0.08), 1, Math.round(sz * 0.38), Math.max(2, Math.round(sz * 0.12)));
+              g.fillRect(Math.round(sz * 0.54), 2, Math.round(sz * 0.34), Math.max(2, Math.round(sz * 0.12)));
+            });
             break;
           }
           case TILE_ID.WOOD: {
-            ctx.fillStyle = '#47260e';
-            ctx.fillRect(px + 2, py, TILE - 4, TILE);
-            ctx.fillStyle = '#6e3d1b';
-            ctx.fillRect(px + 4, py, TILE - 8, TILE);
-            ctx.fillStyle = '#8f5429';
-            ctx.fillRect(px + 6, py, 5, TILE);
-            ctx.fillStyle = '#ab6938';
-            ctx.fillRect(px + 7, py, 2, TILE);
-            ctx.fillStyle = '#47260e';
-            ctx.fillRect(px + 13, py + 5, 3, 4);
-            ctx.fillRect(px + 8, py + 15, 3, 4);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              g.fillStyle = '#47260e';
+              g.fillRect(Math.round(sz * 0.08), 0, Math.round(sz * 0.84), sz);
+              g.fillStyle = '#6e3d1b';
+              g.fillRect(Math.round(sz * 0.16), 0, Math.round(sz * 0.68), sz);
+              g.fillStyle = '#8f5429';
+              g.fillRect(Math.round(sz * 0.26), 0, Math.round(sz * 0.22), sz);
+              g.fillStyle = '#ab6938';
+              g.fillRect(Math.round(sz * 0.3), 0, Math.max(1, Math.round(sz * 0.09)), sz);
+              g.fillStyle = '#381c09';
+              g.fillRect(Math.round(sz * 0.54), Math.round(sz * 0.22), Math.max(2, Math.round(sz * 0.12)), Math.max(2, Math.round(sz * 0.16)));
+              g.fillRect(Math.round(sz * 0.34), Math.round(sz * 0.64), Math.max(2, Math.round(sz * 0.12)), Math.max(2, Math.round(sz * 0.16)));
+            });
             break;
           }
           case TILE_ID.LEAVES: {
-            ctx.fillStyle = '#19692b';
-            ctx.fillRect(px, py, TILE, TILE);
-            ctx.fillStyle = '#258c3b';
-            ctx.fillRect(px + 2, py + 2, 20, 20);
-            ctx.fillStyle = '#3ec252';
-            ctx.fillRect(px + 3, py + 3, 7, 6);
-            ctx.fillRect(px + 13, py + 11, 7, 6);
-            ctx.fillRect(px + 6, py + 15, 5, 5);
-            ctx.fillStyle = '#75e880';
-            ctx.fillRect(px + 4, py + 4, 3, 2);
-            ctx.fillRect(px + 14, py + 12, 3, 2);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              paintNoisyBlock(g, sz, '#1e7832', 707, { grain: 0.22, bevel: false });
+              g.fillStyle = '#3ec252';
+              g.fillRect(Math.round(sz * 0.12), Math.round(sz * 0.14), Math.round(sz * 0.3), Math.round(sz * 0.26));
+              g.fillRect(Math.round(sz * 0.54), Math.round(sz * 0.46), Math.round(sz * 0.3), Math.round(sz * 0.26));
+              g.fillStyle = '#75e880';
+              g.fillRect(Math.round(sz * 0.16), Math.round(sz * 0.18), Math.round(sz * 0.12), Math.round(sz * 0.09));
+            });
             break;
           }
           case TILE_ID.CACTUS: {
-            ctx.fillStyle = '#1b6e30';
-            ctx.fillRect(px + 5, py, 14, TILE);
-            ctx.fillStyle = '#2e9c46';
-            ctx.fillRect(px + 7, py, 8, TILE);
-            ctx.fillStyle = '#55cf69';
-            ctx.fillRect(px + 9, py, 3, TILE);
-            ctx.fillStyle = '#fef9c3';
-            ctx.fillRect(px + 3, py + 5, 2, 2);
-            ctx.fillRect(px + 19, py + 10, 2, 2);
-            ctx.fillRect(px + 3, py + 17, 2, 2);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              g.fillStyle = '#1b6e30';
+              g.fillRect(Math.round(sz * 0.2), 0, Math.round(sz * 0.6), sz);
+              g.fillStyle = '#2e9c46';
+              g.fillRect(Math.round(sz * 0.28), 0, Math.round(sz * 0.36), sz);
+              g.fillStyle = '#55cf69';
+              g.fillRect(Math.round(sz * 0.38), 0, Math.max(2, Math.round(sz * 0.12)), sz);
+              g.fillStyle = '#fef9c3';
+              const sp = Math.max(1, Math.round(sz * 0.08));
+              g.fillRect(Math.round(sz * 0.12), Math.round(sz * 0.22), sp, sp);
+              g.fillRect(Math.round(sz * 0.8), Math.round(sz * 0.44), sp, sp);
+              g.fillRect(Math.round(sz * 0.12), Math.round(sz * 0.72), sp, sp);
+            });
             break;
           }
           case TILE_ID.COPPER: {
-            drawTilePixelArt(TILE_ID.STONE, px, py, timeSec);
-            const glint = 0.8 + 0.2 * Math.sin(timeSec * 4 + px * 0.3 + py);
-            ctx.fillStyle = '#b85319';
-            ctx.fillRect(px + 3, py + 4, 7, 6);
-            ctx.fillRect(px + 13, py + 13, 7, 6);
-            ctx.fillStyle = '#eb7d34';
-            ctx.fillRect(px + 4, py + 5, 5, 4);
-            ctx.fillRect(px + 14, py + 14, 5, 4);
-            ctx.fillStyle = glint > 0.92 ? '#fff2d6' : '#ffb47a';
-            ctx.fillRect(px + 5, py + 5, 2, 2);
-            ctx.fillRect(px + 15, py + 14, 2, 2);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              g.drawImage(getTileTexture(TILE_ID.STONE, 0), 0, 0, sz, sz);
+              paintOreVeins(g, sz, 801 + animFrame, '#b85319', '#eb7d34', animFrame % 2 === 0 ? '#ffb47a' : '#fff2d6');
+            });
             break;
           }
           case TILE_ID.COAL: {
-            drawTilePixelArt(TILE_ID.STONE, px, py, timeSec);
-            ctx.fillStyle = '#111827'; ctx.fillRect(px + 3, py + 4, 8, 7); ctx.fillRect(px + 12, py + 12, 7, 7);
-            ctx.fillStyle = '#374151'; ctx.fillRect(px + 4, py + 5, 3, 2); ctx.fillRect(px + 13, py + 13, 3, 2);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              g.drawImage(getTileTexture(TILE_ID.STONE, 0), 0, 0, sz, sz);
+              paintOreVeins(g, sz, 802, '#111827', '#1f2937', '#4b5563');
+            });
             break;
           }
           case TILE_ID.SILVER: {
-            drawTilePixelArt(TILE_ID.STONE, px, py, timeSec);
-            ctx.fillStyle = '#bae6fd'; ctx.fillRect(px + 4, py + 4, 7, 6); ctx.fillRect(px + 13, py + 13, 7, 6);
-            ctx.fillStyle = '#f0f9ff'; ctx.fillRect(px + 5, py + 5, 3, 2); ctx.fillRect(px + 14, py + 14, 3, 2);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              g.drawImage(getTileTexture(TILE_ID.STONE, 0), 0, 0, sz, sz);
+              paintOreVeins(g, sz, 803 + animFrame, '#64748b', '#bae6fd', '#f0f9ff');
+            });
             break;
           }
           case TILE_ID.MITHRIL: {
-            drawTilePixelArt(TILE_ID.STONE, px, py, timeSec);
-            const gl = 0.6 + Math.sin(timeSec * 3 + px * 0.1) * 0.3;
-            ctx.fillStyle = '#0e7490'; ctx.fillRect(px + 3, py + 3, 9, 8); ctx.fillRect(px + 12, py + 12, 8, 8);
-            ctx.fillStyle = 'rgba(103,232,249,' + gl + ')'; ctx.fillRect(px + 5, py + 5, 4, 3); ctx.fillRect(px + 14, py + 14, 4, 3);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              g.drawImage(getTileTexture(TILE_ID.STONE, 0), 0, 0, sz, sz);
+              paintOreVeins(g, sz, 804 + animFrame, '#0e7490', '#22d3ee', animFrame % 2 === 0 ? '#a5f3fc' : '#ffffff');
+            });
             break;
           }
           case TILE_ID.IRON: {
-            drawTilePixelArt(TILE_ID.STONE, px, py, timeSec);
-            ctx.fillStyle = '#94a3b8';
-            ctx.fillRect(px + 4, py + 4, 7, 6);
-            ctx.fillRect(px + 13, py + 13, 7, 6);
-            ctx.fillStyle = '#e2e8f0';
-            ctx.fillRect(px + 5, py + 5, 5, 4);
-            ctx.fillRect(px + 14, py + 14, 5, 4);
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(px + 6, py + 5, 2, 2);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              g.drawImage(getTileTexture(TILE_ID.STONE, 0), 0, 0, sz, sz);
+              paintOreVeins(g, sz, 805, '#64748b', '#cbd5e1', '#ffffff');
+            });
             break;
           }
           case TILE_ID.GOLD: {
-            drawTilePixelArt(TILE_ID.STONE, px, py, timeSec);
-            const pulse = 0.75 + 0.25 * Math.sin(timeSec * 5.2 + px + py * 0.5);
-            ctx.fillStyle = '#b47b08';
-            ctx.fillRect(px + 3, py + 4, 7, 6);
-            ctx.fillRect(px + 13, py + 13, 7, 6);
-            ctx.fillStyle = '#eab308';
-            ctx.fillRect(px + 4, py + 5, 5, 4);
-            ctx.fillRect(px + 14, py + 14, 5, 4);
-            ctx.fillStyle = pulse > 0.88 ? '#ffffff' : '#fef08a';
-            ctx.fillRect(px + 5, py + 5, 2, 2);
-            ctx.fillRect(px + 15, py + 14, 2, 2);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              g.drawImage(getTileTexture(TILE_ID.STONE, 0), 0, 0, sz, sz);
+              paintOreVeins(g, sz, 806 + animFrame, '#b47b08', '#eab308', animFrame % 2 === 0 ? '#fef08a' : '#ffffff');
+            });
             break;
           }
           case TILE_ID.CRYSTAL: {
-            drawTilePixelArt(TILE_ID.STONE, px, py, timeSec);
-            const shimmer = 0.8 + 0.2 * Math.sin(timeSec * 6 + px * 0.4);
-            ctx.fillStyle = '#0369a1';
-            ctx.fillRect(px + 5, py + 4, 6, 13);
-            ctx.fillRect(px + 13, py + 7, 6, 12);
-            ctx.fillStyle = '#38bdf8';
-            ctx.fillRect(px + 6, py + 5, 4, 10);
-            ctx.fillRect(px + 14, py + 8, 4, 9);
-            ctx.fillStyle = shimmer > 0.88 ? '#ffffff' : '#bae6fd';
-            ctx.fillRect(px + 7, py + 6, 2, 4);
-            ctx.fillRect(px + 15, py + 9, 2, 3);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              g.drawImage(getTileTexture(TILE_ID.STONE, 0), 0, 0, sz, sz);
+              paintOreVeins(g, sz, 807 + animFrame, '#0369a1', '#38bdf8', animFrame % 2 === 0 ? '#bae6fd' : '#ffffff', true);
+            });
             break;
           }
           case TILE_ID.BASALT: {
-            ctx.fillStyle = '#2f2b3a'; ctx.fillRect(px, py, TILE, TILE);
-            ctx.fillStyle = '#3f3a4f'; ctx.fillRect(px + 2, py + 2, 9, 7); ctx.fillRect(px + 12, py + 11, 9, 9);
-            ctx.fillStyle = '#1f1b28'; ctx.fillRect(px + 10, py + 3, 1, 8); ctx.fillRect(px + 3, py + 14, 8, 1);
-            ctx.fillStyle = '#7f1d1d'; ctx.fillRect(px + 17, py + 5, 2, 1);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              paintNoisyBlock(g, sz, '#2f2b3a', 909, { grain: 0.18, bevel: false });
+              g.fillStyle = '#433d54';
+              g.fillRect(Math.round(sz * 0.1), Math.round(sz * 0.1), Math.round(sz * 0.36), Math.round(sz * 0.3));
+              g.fillRect(Math.round(sz * 0.5), Math.round(sz * 0.46), Math.round(sz * 0.38), Math.round(sz * 0.38));
+              g.fillStyle = '#991b1b';
+              g.fillRect(Math.round(sz * 0.7), Math.round(sz * 0.2), Math.max(2, Math.round(sz * 0.08)), Math.max(1, Math.round(sz * 0.05)));
+            });
             break;
           }
           case TILE_ID.SULFUR: {
-            drawTilePixelArt(TILE_ID.BASALT, px, py, timeSec);
-            ctx.fillStyle = '#ca8a04'; ctx.fillRect(px + 4, py + 4, 7, 6); ctx.fillRect(px + 13, py + 13, 7, 6);
-            ctx.fillStyle = '#fde047'; ctx.fillRect(px + 5, py + 5, 4, 3); ctx.fillRect(px + 14, py + 14, 4, 3);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              g.drawImage(getTileTexture(TILE_ID.BASALT, 0), 0, 0, sz, sz);
+              paintOreVeins(g, sz, 910 + animFrame, '#a16207', '#eab308', '#fef08a');
+            });
             break;
           }
           case TILE_ID.CHEST: {
-            const t = TILE;
-            ctx.fillStyle = '#78350f'; ctx.fillRect(px + 2, py + t * 0.4, t - 4, t * 0.58);
-            ctx.fillStyle = '#b45309'; ctx.fillRect(px + 3, py + t * 0.45, t - 6, t * 0.2);
-            ctx.fillStyle = '#92400e'; ctx.fillRect(px + 3, py + t * 0.65, t - 6, t * 0.3);
-            ctx.fillStyle = '#facc15'; ctx.fillRect(px + t * 0.43, py + t * 0.55, t * 0.14, t * 0.2);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              g.fillStyle = '#78350f';
+              g.fillRect(Math.round(sz * 0.08), Math.round(sz * 0.4), Math.round(sz * 0.84), Math.round(sz * 0.58));
+              g.fillStyle = '#b45309';
+              g.fillRect(Math.round(sz * 0.12), Math.round(sz * 0.45), Math.round(sz * 0.76), Math.round(sz * 0.2));
+              g.fillStyle = '#92400e';
+              g.fillRect(Math.round(sz * 0.12), Math.round(sz * 0.65), Math.round(sz * 0.76), Math.round(sz * 0.3));
+              g.fillStyle = '#facc15';
+              g.fillRect(Math.round(sz * 0.43), Math.round(sz * 0.55), Math.max(2, Math.round(sz * 0.14)), Math.max(3, Math.round(sz * 0.2)));
+            });
             break;
           }
-          case TILE_ID.CROP1: case TILE_ID.CROP2: case TILE_ID.CROP3: {
-            const t = TILE; const st = id - TILE_ID.CROP1;
-            const h = t * (0.3 + st * 0.3);
-            ctx.fillStyle = '#16a34a'; ctx.fillRect(px + t * 0.47, py + t - h, 3, h);
-            ctx.fillStyle = '#4ade80'; ctx.fillRect(px + t * 0.3, py + t - h * 0.7, t * 0.18, 3); ctx.fillRect(px + t * 0.55, py + t - h * 0.5, t * 0.18, 3);
-            if (st === 2) { ctx.fillStyle = '#ef4444'; ctx.fillRect(px + t * 0.38, py + t - h - 2, 5, 5); ctx.fillRect(px + t * 0.58, py + t - h + 2, 5, 5); }
+          case TILE_ID.CROP1:
+          case TILE_ID.CROP2:
+          case TILE_ID.CROP3: {
+            const st = id - TILE_ID.CROP1;
+            tex = makeOffscreenTile(size, (g, sz) => {
+              const h = sz * (0.3 + st * 0.3);
+              g.fillStyle = '#16a34a';
+              g.fillRect(Math.round(sz * 0.47), Math.round(sz - h), Math.max(2, Math.round(sz * 0.12)), Math.round(h));
+              g.fillStyle = '#4ade80';
+              g.fillRect(Math.round(sz * 0.28), Math.round(sz - h * 0.7), Math.round(sz * 0.18), Math.max(2, Math.round(sz * 0.12)));
+              g.fillRect(Math.round(sz * 0.55), Math.round(sz - h * 0.5), Math.round(sz * 0.18), Math.max(2, Math.round(sz * 0.12)));
+              if (st === 2) {
+                g.fillStyle = '#ef4444';
+                const bSz = Math.max(3, Math.round(sz * 0.2));
+                g.fillRect(Math.round(sz * 0.36), Math.round(sz - h - 2), bSz, bSz);
+                g.fillRect(Math.round(sz * 0.58), Math.round(sz - h + 2), bSz, bSz);
+              }
+            });
             break;
           }
           case TILE_ID.WATER: {
-            const wv = Math.round(Math.sin(timeSec * 2.4 + px * 0.2) * 1.5);
-            ctx.fillStyle = 'rgba(37, 99, 235, 0.55)';
-            ctx.fillRect(px, py, TILE, TILE);
-            ctx.fillStyle = 'rgba(147, 197, 253, 0.45)';
-            ctx.fillRect(px + 2, py + 4 + wv, 10, 2);
-            ctx.fillRect(px + 12, py + 14 - wv, 9, 2);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              const shift = animFrame === 0 ? 0 : Math.round(sz * 0.12);
+              g.fillStyle = 'rgba(37, 99, 235, 0.56)';
+              g.fillRect(0, 0, sz, sz);
+              g.fillStyle = 'rgba(147, 197, 253, 0.48)';
+              g.fillRect(Math.round(sz * 0.08) + shift, Math.round(sz * 0.18), Math.round(sz * 0.42), Math.max(1, Math.round(sz * 0.09)));
+              g.fillRect(Math.max(0, Math.round(sz * 0.48) - shift), Math.round(sz * 0.58), Math.round(sz * 0.38), Math.max(1, Math.round(sz * 0.09)));
+            });
             break;
           }
           case TILE_ID.LAVA: {
-            const wave1 = Math.round(Math.sin(timeSec * 3.8 + px * 0.18) * 2);
-            const wave2 = Math.round(Math.cos(timeSec * 4.6 + py * 0.22) * 2);
-            ctx.fillStyle = '#991b1b';
-            ctx.fillRect(px, py, TILE, TILE);
-            ctx.fillStyle = '#dc2626';
-            ctx.fillRect(px + 1, py + 2 + wave1, TILE - 2, TILE - 2);
-            ctx.fillStyle = '#f97316';
-            ctx.fillRect(px + 2, py + 4 + wave2, 10, 7);
-            ctx.fillRect(px + 12, py + 11 - wave1, 10, 8);
-            ctx.fillStyle = '#facc15';
-            ctx.fillRect(px + 4, py + 5 + wave2, 6, 3);
-            ctx.fillRect(px + 14, py + 13 - wave1, 5, 3);
-            ctx.fillStyle = '#fef9c3';
-            ctx.fillRect(px + 5, py + 5 + wave2, 3, 2);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              const shift = animFrame === 0 ? 0 : Math.round(sz * 0.1);
+              g.fillStyle = '#991b1b';
+              g.fillRect(0, 0, sz, sz);
+              g.fillStyle = '#dc2626';
+              g.fillRect(1, Math.round(sz * 0.08), sz - 2, sz - 2);
+              g.fillStyle = '#f97316';
+              g.fillRect(Math.round(sz * 0.08) + shift, Math.round(sz * 0.18), Math.round(sz * 0.42), Math.round(sz * 0.3));
+              g.fillRect(Math.max(0, Math.round(sz * 0.48) - shift), Math.round(sz * 0.46), Math.round(sz * 0.42), Math.round(sz * 0.34));
+              g.fillStyle = '#facc15';
+              g.fillRect(Math.round(sz * 0.16) + shift, Math.round(sz * 0.22), Math.round(sz * 0.24), Math.max(2, Math.round(sz * 0.12)));
+              g.fillRect(Math.max(0, Math.round(sz * 0.58) - shift), Math.round(sz * 0.54), Math.round(sz * 0.2), Math.max(2, Math.round(sz * 0.12)));
+            });
             break;
           }
           case TILE_ID.PLANK: {
-            ctx.fillStyle = '#6e3d18';
-            ctx.fillRect(px, py, TILE, TILE);
-            ctx.fillStyle = '#9e5a26';
-            ctx.fillRect(px + 1, py + 1, TILE - 2, 6);
-            ctx.fillRect(px + 1, py + 9, TILE - 2, 6);
-            ctx.fillRect(px + 1, py + 17, TILE - 2, 6);
-            ctx.fillStyle = '#c47b3d';
-            ctx.fillRect(px + 2, py + 2, 9, 2);
-            ctx.fillRect(px + 11, py + 10, 10, 2);
-            ctx.fillRect(px + 3, py + 18, 8, 2);
-            ctx.fillStyle = '#42220b';
-            ctx.fillRect(px + 12, py + 1, 2, 6);
-            ctx.fillRect(px + 6, py + 9, 2, 6);
-            ctx.fillRect(px + 16, py + 17, 2, 6);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              paintNoisyBlock(g, sz, '#8a4d1e', 1101, { grain: 0.12, bevel: true });
+              const rowH = Math.floor(sz / 3);
+              g.fillStyle = '#42220b';
+              g.fillRect(0, rowH, sz, 1);
+              g.fillRect(0, rowH * 2, sz, 1);
+              g.fillRect(Math.round(sz * 0.5), 0, 1, rowH);
+              g.fillRect(Math.round(sz * 0.25), rowH, 1, rowH);
+              g.fillRect(Math.round(sz * 0.68), rowH * 2, 1, sz - rowH * 2);
+            });
             break;
           }
           case TILE_ID.LANTERN: {
-            const flicker = Math.round(Math.sin(timeSec * 12 + px + py) * 1);
-            ctx.fillStyle = 'rgba(251, 146, 60, 0.22)';
-            ctx.fillRect(px + 2, py + 1, 20, 22);
-            ctx.fillStyle = '#334155';
-            ctx.fillRect(px + 9, py + 2, 6, 3);
-            ctx.fillRect(px + 8, py + 19, 8, 3);
-            ctx.fillRect(px + 6, py + 5, 2, 14);
-            ctx.fillRect(px + 16, py + 5, 2, 14);
-            ctx.fillStyle = '#f97316';
-            ctx.fillRect(px + 8, py + 5, 8, 14);
-            ctx.fillStyle = '#facc15';
-            ctx.fillRect(px + 9, py + 6 + flicker, 6, 11);
-            ctx.fillStyle = '#fef9c3';
-            ctx.fillRect(px + 10, py + 8 + flicker, 4, 6);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              const fl = animFrame === 0 ? 0 : 1;
+              g.fillStyle = 'rgba(251, 146, 60, 0.22)';
+              g.fillRect(Math.round(sz * 0.08), Math.round(sz * 0.05), Math.round(sz * 0.84), Math.round(sz * 0.9));
+              g.fillStyle = '#334155';
+              g.fillRect(Math.round(sz * 0.38), Math.round(sz * 0.08), Math.round(sz * 0.25), Math.max(2, Math.round(sz * 0.13)));
+              g.fillRect(Math.round(sz * 0.33), Math.round(sz * 0.8), Math.round(sz * 0.34), Math.max(2, Math.round(sz * 0.13)));
+              g.fillStyle = '#f97316';
+              g.fillRect(Math.round(sz * 0.33), Math.round(sz * 0.21), Math.round(sz * 0.34), Math.round(sz * 0.58));
+              g.fillStyle = '#facc15';
+              g.fillRect(Math.round(sz * 0.38), Math.round(sz * 0.25) + fl, Math.round(sz * 0.25), Math.round(sz * 0.46));
+              g.fillStyle = '#fef9c3';
+              g.fillRect(Math.round(sz * 0.42), Math.round(sz * 0.33) + fl, Math.max(2, Math.round(sz * 0.16)), Math.round(sz * 0.25));
+            });
             break;
           }
           case TILE_ID.PLATFORM: {
-            ctx.fillStyle = '#5c3112';
-            ctx.fillRect(px, py + 2, TILE, 8);
-            ctx.fillStyle = '#b57338';
-            ctx.fillRect(px + 1, py + 3, TILE - 2, 5);
-            ctx.fillStyle = '#d99552';
-            ctx.fillRect(px + 2, py + 3, TILE - 4, 2);
-            ctx.fillStyle = '#3d1f09';
-            ctx.fillRect(px + 3, py + 10, 3, 12);
-            ctx.fillRect(px + 18, py + 10, 3, 12);
-            ctx.fillStyle = '#874c20';
-            ctx.fillRect(px + 4, py + 10, 1, 12);
-            ctx.fillRect(px + 19, py + 10, 1, 12);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              g.fillStyle = '#5c3112';
+              g.fillRect(0, Math.round(sz * 0.08), sz, Math.round(sz * 0.34));
+              g.fillStyle = '#b57338';
+              g.fillRect(1, Math.round(sz * 0.12), sz - 2, Math.round(sz * 0.22));
+              g.fillStyle = '#d99552';
+              g.fillRect(2, Math.round(sz * 0.12), sz - 4, Math.max(1, Math.round(sz * 0.09)));
+              g.fillStyle = '#3d1f09';
+              g.fillRect(Math.round(sz * 0.12), Math.round(sz * 0.42), Math.max(2, Math.round(sz * 0.13)), Math.round(sz * 0.5));
+              g.fillRect(Math.round(sz * 0.75), Math.round(sz * 0.42), Math.max(2, Math.round(sz * 0.13)), Math.round(sz * 0.5));
+            });
             break;
           }
           default: {
-            ctx.fillStyle = '#475569';
-            ctx.fillRect(px, py, TILE, TILE);
+            tex = makeOffscreenTile(size, (g, sz) => {
+              paintNoisyBlock(g, sz, '#475569', 1200 + id, { grain: 0.14, bevel: true });
+            });
             break;
           }
+        }
+
+        TEXTURE_CACHE.set(key, tex);
+        return tex;
+      }
+
+      function drawTilePixelArt(id, px, py, timeSec) {
+        let frame = 0;
+        if (id === TILE_ID.WATER || id === TILE_ID.LAVA) {
+          frame = Math.floor(timeSec * 3) % 2;
+        } else if (
+          id === TILE_ID.COPPER ||
+          id === TILE_ID.SILVER ||
+          id === TILE_ID.MITHRIL ||
+          id === TILE_ID.GOLD ||
+          id === TILE_ID.CRYSTAL ||
+          id === TILE_ID.SULFUR ||
+          id === TILE_ID.LANTERN
+        ) {
+          frame = Math.floor(timeSec * 4 + px * 0.05) % 2;
+        }
+        const tex = getTileTexture(id, frame);
+        if (tex) {
+          ctx.drawImage(tex, px, py, TILE, TILE);
+        } else {
+          ctx.fillStyle = '#475569';
+          ctx.fillRect(px, py, TILE, TILE);
         }
       }
 
