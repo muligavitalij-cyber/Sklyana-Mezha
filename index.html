@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Скляна Межа: Спадщина Підземного Королівства — v13</title>
+  <title>Скляна Межа: Спадщина Підземного Королівства — v14 (HD Графіка)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* Загальні правила скидання та запобігання небажаним жестам на мобільних пристроях */
@@ -869,7 +869,12 @@
         CHEST: 23,
         CROP1: 24,
         CROP2: 25,
-        CROP3: 26
+        CROP3: 26,
+        MOSS_STONE: 27,
+        SANDSTONE: 28,
+        ICE_BRICK: 29,
+        OBSIDIAN: 30,
+        JUNGLE_WOOD: 31
       };
 
       const SOLID_TILES = new Set([
@@ -889,7 +894,12 @@
         TILE_ID.SILVER,
         TILE_ID.MITHRIL,
         TILE_ID.BASALT,
-        TILE_ID.SULFUR
+        TILE_ID.SULFUR,
+        TILE_ID.MOSS_STONE,
+        TILE_ID.SANDSTONE,
+        TILE_ID.ICE_BRICK,
+        TILE_ID.OBSIDIAN,
+        TILE_ID.JUNGLE_WOOD
       ]);
 
       let world = new Uint8Array(WORLD_W * WORLD_H);
@@ -1459,11 +1469,26 @@
         if (player.y / TILE > SEA_LEVEL + 8) return;
         const bm = getBiomeAt(Math.floor(player.x / TILE)), t = worldTimeSec;
         const rainy = (bm === 'swamp' || bm === 'jungle' || bm === 'ocean') && Math.sin(t / 55) > -0.1;
-        const dots = (n, spx, spy, w, h, col) => { ctx.fillStyle = col; for (let i = 0; i < n; i++) { const x = ((i * 53.7 + t * spx) % viewW + viewW) % viewW, y = ((i * 91.3 + t * spy) % viewH + viewH) % viewH; ctx.fillRect(x, y, w, h); } };
-        if (rainy) { ctx.fillStyle = 'rgba(15,23,42,0.18)'; ctx.fillRect(0, 0, viewW, viewH); dots(70, -20, 260, 1, 5, 'rgba(147,197,253,0.65)'); if ((t % 23) < 0.12) { ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillRect(0, 0, viewW, viewH); } }
-        else if (bm === 'tundra') dots(55, 12, 38, 2, 2, 'rgba(255,255,255,0.85)');
-        else if (bm === 'volcano') dots(40, 8, -26, 1, 1, 'rgba(251,146,60,0.85)');
-        else if (bm === 'desert' && Math.sin(t / 70 + 1) > 0.55) { dots(60, 150, 4, 3, 1, 'rgba(234,179,8,0.35)'); }
+        const dots = (n, spx, spy, w, h, col) => {
+          ctx.fillStyle = col;
+          for (let i = 0; i < n; i++) {
+            const x = (((i * 53.7 + t * spx) % viewW) + viewW) % viewW;
+            const y = (((i * 91.3 + t * spy) % viewH) + viewH) % viewH;
+            ctx.fillRect(x | 0, y | 0, w, h);
+          }
+        };
+        if (rainy) {
+          ctx.fillStyle = 'rgba(15,23,42,0.16)';
+          ctx.fillRect(0, 0, viewW, viewH);
+          dots(44, -20, 260, 1, 5, 'rgba(147,197,253,0.65)');
+          if ((t % 23) < 0.12) { ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fillRect(0, 0, viewW, viewH); }
+        } else if (bm === 'tundra') {
+          dots(34, 12, 38, 2, 2, 'rgba(255,255,255,0.85)');
+        } else if (bm === 'volcano') {
+          dots(26, 8, -26, 1, 1, 'rgba(251,146,60,0.85)');
+        } else if (bm === 'desert' && Math.sin(t / 70 + 1) > 0.55) {
+          dots(36, 150, 4, 3, 1, 'rgba(234,179,8,0.35)');
+        }
       }
 
       function inBounds(tx, ty) {
@@ -1616,7 +1641,12 @@
           bear: { w: 26, h: 20, hp: 85, speed: 34, fleeSpeed: 34, dmg: 18, hostile: true, color: '#e5e7eb' },
           zombie: { w: 12, h: 20, hp: 50, speed: 36, fleeSpeed: 36, dmg: 12, hostile: true, color: '#65a30d' },
           bat: { w: 14, h: 10, hp: 14, speed: 54, fleeSpeed: 54, dmg: 7, hostile: true, fly: true, color: '#6d28d9' },
-          crawler: { w: 22, h: 15, hp: 52, speed: 44, fleeSpeed: 44, dmg: 16, hostile: true, color: '#ef4444' }
+          crawler: { w: 22, h: 15, hp: 52, speed: 44, fleeSpeed: 44, dmg: 16, hostile: true, color: '#ef4444' },
+          crocodile: { w: 28, h: 12, hp: 56, speed: 32, fleeSpeed: 48, dmg: 15, hostile: true, color: '#15803d' },
+          yeti: { w: 28, h: 28, hp: 130, speed: 28, fleeSpeed: 36, dmg: 22, hostile: true, color: '#e0f2fe' },
+          magma_crab: { w: 22, h: 14, hp: 64, speed: 30, fleeSpeed: 38, dmg: 17, hostile: true, color: '#ea580c' },
+          mantis: { w: 20, h: 18, hp: 48, speed: 52, fleeSpeed: 62, dmg: 14, hostile: true, color: '#65a30d' },
+          boss_swamp_hydra: { w: 42, h: 36, hp: 920, speed: 30, fleeSpeed: 30, dmg: 28, hostile: true, boss: true, name: 'Болотяна Гідра', color: '#16a34a' }
         };
         const spec = cfg[kind] || cfg.slime;
         mobs.push({
@@ -1981,6 +2011,89 @@
             }
             setTile(sx - 5, by - 1, TILE_ID.AIR); setTile(sx - 5, by - 2, TILE_ID.AIR); setTile(sx - 4, by - 1, TILE_ID.AIR); setTile(sx - 4, by - 2, TILE_ID.AIR);
             setTile(sx, by - 1, TILE_ID.LANTERN); setTile(sx + 2, by - 1, i % 2 ? TILE_ID.SILVER : TILE_ID.IRON);
+          }
+        }
+
+        const bCap = { shrine: 0, ruin: 0, spire: 0, forge: 0 };
+        for (let x = 24; x < WORLD_W - 24; x += 28) {
+          const bm = getBiomeAt(x);
+          if (Math.abs(x - 500) < 28) continue;
+          let wet = false;
+          for (let d = -10; d <= 10; d++) if (lakeCols[x + d]) wet = true;
+          if (wet) continue;
+          const by = surfaceHeights[x];
+          if (by < 14 || by > 42) continue;
+
+          if ((bm === 'swamp' || bm === 'jungle') && bCap.shrine < 5 && fq(x * 3.1 + worldSeed) > 0.45) {
+            bCap.shrine++;
+            flatten(x, 6, by, 9, TILE_ID.MOSS_STONE);
+            for (let dx = -5; dx <= 5; dx++) {
+              for (let dy = 1; dy <= 5; dy++) setTile(x + dx, by - dy, TILE_ID.AIR);
+              setTile(x + dx, by, TILE_ID.MOSS_STONE);
+              if (Math.abs(dx) === 5 || Math.abs(dx) === 2) {
+                for (let dy = 1; dy <= 5; dy++) setTile(x + dx, by - dy, TILE_ID.JUNGLE_WOOD);
+              }
+            }
+            for (let dx = -6; dx <= 6; dx++) setTile(x + dx, by - 6, TILE_ID.MOSS_STONE);
+            setTile(x, by - 1, TILE_ID.LANTERN);
+            lootChest(x + 1, by - 1, 1);
+            if (bCap.shrine === 1 && bm === 'swamp') {
+              spawnMobAt(x - 2, by - 2, 'boss_swamp_hydra');
+            } else {
+              spawnMobAt(x - 3, by - 1, bm === 'swamp' ? 'crocodile' : 'mantis');
+            }
+          } else if (bm === 'desert' && bCap.ruin < 5 && fq(x * 5.7 + worldSeed * 2) > 0.45) {
+            bCap.ruin++;
+            flatten(x, 6, by, 9, TILE_ID.SANDSTONE);
+            for (let dx = -5; dx <= 5; dx++) {
+              for (let dy = 1; dy <= 5; dy++) setTile(x + dx, by - dy, TILE_ID.AIR);
+              setTile(x + dx, by, TILE_ID.SANDSTONE);
+            }
+            for (let dy = 1; dy <= 4; dy++) {
+              setTile(x - 4, by - dy, TILE_ID.SANDSTONE);
+              if (dy !== 3) setTile(x + 4, by - dy, TILE_ID.SANDSTONE);
+            }
+            setTile(x, by - 5, TILE_ID.SANDSTONE);
+            setTile(x - 1, by - 5, TILE_ID.SANDSTONE);
+            setTile(x + 1, by - 5, TILE_ID.SANDSTONE);
+            setTile(x, by - 1, TILE_ID.LANTERN);
+            lootChest(x - 2, by - 1, 2);
+            spawnMobAt(x + 2, by - 1, 'scorpion');
+          } else if (bm === 'tundra' && bCap.spire < 5 && fq(x * 7.3 + worldSeed * 3) > 0.45) {
+            bCap.spire++;
+            flatten(x, 5, by, 10, TILE_ID.ICE_BRICK);
+            for (let dx = -4; dx <= 4; dx++) {
+              for (let dy = 1; dy <= 6; dy++) setTile(x + dx, by - dy, TILE_ID.AIR);
+              setTile(x + dx, by, TILE_ID.ICE_BRICK);
+            }
+            for (let dy = 1; dy <= 6; dy++) {
+              setTile(x - 3, by - dy, TILE_ID.ICE_BRICK);
+              setTile(x + 3, by - dy, TILE_ID.ICE_BRICK);
+            }
+            for (let dx = -4; dx <= 4; dx++) setTile(x + dx, by - 7, TILE_ID.ICE_BRICK);
+            setTile(x - 2, by - 8, TILE_ID.ICE_BRICK);
+            setTile(x, by - 9, TILE_ID.ICE_BRICK);
+            setTile(x + 2, by - 8, TILE_ID.ICE_BRICK);
+            setTile(x, by - 1, TILE_ID.LANTERN);
+            lootChest(x + 1, by - 1, 2);
+            spawnMobAt(x - 1, by - 1, 'yeti');
+          } else if (bm === 'volcano' && bCap.forge < 5 && fq(x * 9.7 + worldSeed * 4) > 0.45) {
+            bCap.forge++;
+            flatten(x, 6, by, 10, TILE_ID.OBSIDIAN);
+            for (let dx = -5; dx <= 5; dx++) {
+              for (let dy = 1; dy <= 5; dy++) setTile(x + dx, by - dy, TILE_ID.AIR);
+              setTile(x + dx, by, TILE_ID.OBSIDIAN);
+            }
+            setTile(x, by, TILE_ID.LAVA);
+            for (let dy = 1; dy <= 5; dy++) {
+              setTile(x - 4, by - dy, TILE_ID.OBSIDIAN);
+              setTile(x + 4, by - dy, TILE_ID.OBSIDIAN);
+            }
+            for (let dx = -4; dx <= 4; dx++) setTile(x + dx, by - 6, TILE_ID.OBSIDIAN);
+            setTile(x - 2, by - 1, TILE_ID.LANTERN);
+            setTile(x + 2, by - 1, TILE_ID.LANTERN);
+            lootChest(x + 3, by - 1, 2);
+            spawnMobAt(x - 2, by - 1, 'magma_crab');
           }
         }
 
@@ -2563,7 +2676,23 @@
           if (biome === 'volcano' && !lit && cnt('firesl') < 3 && hostileN < 7) { group('firesl', foundY); return; }
           if (biome === 'swamp' && night && !lit && cnt('spider') < 3 && hostileN < 7) { group('spider', foundY); return; }
           if (biome === 'desert' && !lit && cnt('scorpion') < 3 && hostileN < 7 && Math.random() < (night ? 0.7 : 0.3)) { group('scorpion', foundY); return; }
-          if (night && !lit && hostileN < 7) { if (biome === 'tundra') { if (cnt('bear') < 1 && Math.random() < 0.3) spawnMobAt(tx, foundY - 1, 'bear'); else group('stalker', foundY); } else group('zombie', foundY - 1); return; }
+          if (!night && !lit && hostileN < 7) {
+            if (biome === 'swamp' && cnt('crocodile') < 2 && Math.random() < 0.3) { spawnMobAt(tx, foundY, 'crocodile'); return; }
+            if (biome === 'jungle' && cnt('mantis') < 2 && Math.random() < 0.3) { spawnMobAt(tx, foundY, 'mantis'); return; }
+            if (biome === 'volcano' && cnt('magma_crab') < 2 && Math.random() < 0.3) { spawnMobAt(tx, foundY, 'magma_crab'); return; }
+            if (biome === 'tundra' && cnt('yeti') < 1 && Math.random() < 0.2) { spawnMobAt(tx, foundY - 1, 'yeti'); return; }
+          }
+          if (night && !lit && hostileN < 7) { if (biome === 'tundra') {
+              if (cnt('yeti') < 1 && Math.random() < 0.35) spawnMobAt(tx, foundY - 1, 'yeti');
+              else if (cnt('bear') < 1 && Math.random() < 0.3) spawnMobAt(tx, foundY - 1, 'bear');
+              else group('stalker', foundY);
+            } else if (biome === 'swamp' && cnt('crocodile') < 2 && Math.random() < 0.4) {
+              spawnMobAt(tx, foundY, 'crocodile');
+            } else if (biome === 'jungle' && cnt('mantis') < 2 && Math.random() < 0.4) {
+              spawnMobAt(tx, foundY, 'mantis');
+            } else if (biome === 'volcano' && cnt('magma_crab') < 2 && Math.random() < 0.4) {
+              spawnMobAt(tx, foundY, 'magma_crab');
+            } else group('zombie', foundY - 1); return; }
           if (!night && biome === 'forest' && !lit && cnt('slime') < 2 && Math.random() < 0.25) spawnMobAt(tx, foundY, 'slime');
           return;
         }
@@ -2822,8 +2951,58 @@
             if (m.shootT <= 0 && dist < 170 && Math.abs(dy) < 40) { m.shootT = 2.6; projectiles.push({ x: m.x + m.w * 0.5, y: m.y + 6, vx: (dx >= 0 ? 1 : -1) * 150, vy: -20, kind: 'earrow', friendly: false, dmg: 8, life: 2 }); }
           }
           if (m.boss) {
-            if (!m.enr && m.hp < m.maxHp * 0.5) { m.enr = true; m.speed *= 1.5; notify('⚠️ ' + m.name + ' розлючений!'); sfx('boss'); }
-            if (m.enr) { m.minionT = (m.minionT === undefined ? 4 : m.minionT) - clampedDt; if (m.minionT <= 0) { m.minionT = 7; spawnMobAt(Math.floor(m.x / TILE) + 2, Math.floor(m.y / TILE), 'slime'); } }
+            if (!m.enr && m.hp < m.maxHp * 0.5) {
+              m.enr = true;
+              m.speed *= 1.45;
+              m.atkCooldown = 0.6;
+              notify('⚠️ ' + m.name + ' розлючений!');
+              sfx('boss');
+              addBurst(m.x + m.w * 0.5, m.y + m.h * 0.5, m.color || '#f97316', 14);
+            }
+            m.atkCooldown = (m.atkCooldown === undefined ? (m.enr ? 1.8 : 2.8) : m.atkCooldown) - clampedDt;
+            if (m.atkCooldown <= 0 && dist < 240) {
+              m.atkCooldown = m.enr ? 1.7 : 2.7;
+              const aimX = (player.x + player.w * 0.5) - (m.x + m.w * 0.5);
+              const aimY = (player.y + player.h * 0.5) - (m.y + m.h * 0.4);
+              const len = Math.max(1, Math.hypot(aimX, aimY));
+              const projSpeed = m.enr ? 185 : 145;
+              const projDmg = Math.max(10, Math.round(m.dmg * 0.65));
+              projectiles.push({
+                x: m.x + m.w * 0.5,
+                y: m.y + m.h * 0.4,
+                vx: (aimX / len) * projSpeed,
+                vy: (aimY / len) * projSpeed - 18,
+                kind: m.kind === 'boss_swamp_hydra' ? 'venom' : 'earrow',
+                friendly: false,
+                dmg: projDmg,
+                life: 2.3
+              });
+              if (m.enr && (m.kind === 'bosslava' || m.kind === 'bossrift' || m.kind === 'boss_swamp_hydra')) {
+                const spread = 0.24;
+                const baseAng = Math.atan2(aimY, aimX);
+                for (const sgn of [-1, 1]) {
+                  const ang = baseAng + sgn * spread;
+                  projectiles.push({
+                    x: m.x + m.w * 0.5,
+                    y: m.y + m.h * 0.4,
+                    vx: Math.cos(ang) * projSpeed,
+                    vy: Math.sin(ang) * projSpeed - 14,
+                    kind: 'venom',
+                    friendly: false,
+                    dmg: Math.max(8, Math.round(projDmg * 0.8)),
+                    life: 2.1
+                  });
+                }
+              }
+            }
+            if (m.enr) {
+              m.minionT = (m.minionT === undefined ? 4 : m.minionT) - clampedDt;
+              if (m.minionT <= 0) {
+                m.minionT = 7.5;
+                const subKind = m.kind === 'boss_swamp_hydra' ? 'crocodile' : (m.kind === 'bossice' ? 'yeti' : (m.kind === 'bosslava' ? 'firesl' : 'slime'));
+                spawnMobAt(Math.floor(m.x / TILE) + (m.dir >= 0 ? 2 : -2), Math.floor(m.y / TILE), subKind);
+              }
+            }
           }
           moveWithCollisions(m, clampedDt);
 
@@ -2859,6 +3038,7 @@
           }
         }
 
+        if (particles.length > 90) particles.splice(0, particles.length - 90);
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.life -= clampedDt;
@@ -2994,43 +3174,45 @@
         if (horizonBase < viewH + 120) {
           const farColor = night ? '#081224' : (biome === 'desert' ? '#bf7b32' : (biome === 'tundra' ? '#5c87ad' : (biome === 'volcano' ? '#3b151a' : '#2d615b')));
           const farRidge = night ? '#11223d' : (biome === 'desert' ? '#d49042' : (biome === 'tundra' ? '#7ea7cc' : (biome === 'volcano' ? '#572024' : '#3e7d75')));
-          for (let px = 0; px < viewW; px += 2) {
+          const step1 = viewW > 320 ? 3 : 2;
+          for (let px = 0; px < viewW; px += step1) {
             const ref = px + sx * 0.16;
             const h1 = Math.sin(ref * 0.011) * 26 + Math.cos(ref * 0.025) * 13 + Math.sin(ref * 0.05) * 4;
             const y1 = Math.floor(horizonBase - 46 - h1);
             if (y1 < viewH) {
               ctx.fillStyle = farColor;
-              ctx.fillRect(px, y1, 2, viewH - y1);
+              ctx.fillRect(px, y1, step1, viewH - y1);
               ctx.fillStyle = farRidge;
-              ctx.fillRect(px, y1, 2, 4);
+              ctx.fillRect(px, y1, step1, 4);
             }
           }
 
           const midColor = night ? '#0e1d36' : (biome === 'desert' ? '#d99641' : (biome === 'tundra' ? '#88b4d4' : (biome === 'volcano' ? '#4a1b1f' : '#26784c')));
           const midHiColor = night ? '#1b3359' : (biome === 'desert' ? '#f3c16d' : (biome === 'tundra' ? '#d9f2ff' : (biome === 'volcano' ? '#9a3412' : '#4ab572')));
-          for (let px = 0; px < viewW; px += 2) {
+          for (let px = 0; px < viewW; px += step1) {
             const ref = px + sx * 0.34;
             const h2 = Math.sin(ref * 0.02 + 1.4) * 18 + Math.cos(ref * 0.045) * 8 + Math.cos(ref * 0.09) * 3;
             const y2 = Math.floor(horizonBase - 24 - h2);
             if (y2 < viewH) {
               ctx.fillStyle = midColor;
-              ctx.fillRect(px, y2, 2, viewH - y2);
+              ctx.fillRect(px, y2, step1, viewH - y2);
               ctx.fillStyle = midHiColor;
-              ctx.fillRect(px, y2, 2, 4);
+              ctx.fillRect(px, y2, step1, 4);
             }
           }
 
           const nearColor = night ? '#060c18' : (biome === 'desert' ? '#ad6b26' : (biome === 'tundra' ? '#436d8e' : (biome === 'volcano' ? '#290e12' : '#185733')));
           const nearTrim = night ? '#13233d' : (biome === 'desert' ? '#e5a650' : (biome === 'tundra' ? '#bae6fd' : (biome === 'volcano' ? '#ea580c' : '#2e8552')));
-          for (let px = 0; px < viewW; px += 3) {
+          const step3 = viewW > 320 ? 4 : 3;
+          for (let px = 0; px < viewW; px += step3) {
             const ref = px + sx * 0.56;
             const h3 = Math.sin(ref * 0.032 + 2.8) * 11 + Math.sin(ref * 0.075) * 3;
             const y3 = Math.floor(horizonBase - 9 - h3);
             if (y3 < viewH) {
               ctx.fillStyle = nearColor;
-              ctx.fillRect(px, y3, 3, viewH - y3);
+              ctx.fillRect(px, y3, step3, viewH - y3);
               ctx.fillStyle = nearTrim;
-              ctx.fillRect(px, y3, 3, 2);
+              ctx.fillRect(px, y3, step3, 2);
             }
 
             const propSeed = Math.floor((ref + 12) / 24);
@@ -3447,6 +3629,59 @@
             });
             break;
           }
+          case TILE_ID.MOSS_STONE: {
+            tex = makeOffscreenTile(size, (g, sz) => {
+              paintNoisyBlock(g, sz, '#4a5568', 1301, { grain: 0.16, bevel: true });
+              g.fillStyle = '#2f855a';
+              g.fillRect(0, 0, sz, Math.max(3, Math.round(sz * 0.22)));
+              g.fillStyle = '#48bb78';
+              g.fillRect(Math.round(sz * 0.14), Math.round(sz * 0.18), Math.round(sz * 0.22), Math.max(2, Math.round(sz * 0.12)));
+              g.fillRect(Math.round(sz * 0.62), Math.round(sz * 0.16), Math.round(sz * 0.24), Math.max(2, Math.round(sz * 0.12)));
+            });
+            break;
+          }
+          case TILE_ID.SANDSTONE: {
+            tex = makeOffscreenTile(size, (g, sz) => {
+              paintNoisyBlock(g, sz, '#d49b4b', 1302, { grain: 0.14, bevel: true });
+              g.fillStyle = '#b77932';
+              g.fillRect(0, Math.round(sz * 0.34), sz, Math.max(1, Math.round(sz * 0.08)));
+              g.fillRect(0, Math.round(sz * 0.72), sz, Math.max(1, Math.round(sz * 0.08)));
+            });
+            break;
+          }
+          case TILE_ID.ICE_BRICK: {
+            tex = makeOffscreenTile(size, (g, sz) => {
+              paintNoisyBlock(g, sz, '#7dd3fc', 1303, { grain: 0.12, bevel: true });
+              const rowH = Math.max(4, Math.round(sz / 3));
+              g.fillStyle = '#0284c7';
+              g.fillRect(0, rowH, sz, 1);
+              g.fillRect(0, rowH * 2, sz, 1);
+              g.fillRect(Math.round(sz * 0.5), 0, 1, rowH);
+              g.fillRect(Math.round(sz * 0.25), rowH, 1, rowH);
+              g.fillStyle = '#e0f2fe';
+              g.fillRect(Math.round(sz * 0.12), Math.round(sz * 0.12), Math.round(sz * 0.24), 2);
+            });
+            break;
+          }
+          case TILE_ID.OBSIDIAN: {
+            tex = makeOffscreenTile(size, (g, sz) => {
+              paintNoisyBlock(g, sz, '#1e1633', 1304, { grain: 0.16, bevel: true });
+              g.fillStyle = '#7e22ce';
+              g.fillRect(Math.round(sz * 0.2), Math.round(sz * 0.2), Math.round(sz * 0.2), Math.round(sz * 0.14));
+              g.fillRect(Math.round(sz * 0.58), Math.round(sz * 0.56), Math.round(sz * 0.22), Math.round(sz * 0.14));
+            });
+            break;
+          }
+          case TILE_ID.JUNGLE_WOOD: {
+            tex = makeOffscreenTile(size, (g, sz) => {
+              paintNoisyBlock(g, sz, '#2d5a27', 1305, { grain: 0.15, bevel: false });
+              g.fillStyle = '#193815';
+              g.fillRect(Math.round(sz * 0.14), 0, Math.round(sz * 0.72), sz);
+              g.fillStyle = '#4d7c0f';
+              g.fillRect(Math.round(sz * 0.28), 0, Math.round(sz * 0.24), sz);
+            });
+            break;
+          }
           default: {
             tex = makeOffscreenTile(size, (g, sz) => {
               paintNoisyBlock(g, sz, '#475569', 1200 + id, { grain: 0.14, bevel: true });
@@ -3798,6 +4033,41 @@
           r(24, 5, 2, 2, '#090d16'); r(25, 5, 1, 1, '#ffffff');
           r(22, 5, 2, 2, '#090d16'); r(23, 5, 1, 1, '#ffffff');
           r(25, 7, 2, 2, '#090d16'); r(25, 7, 1, 1, '#475569');
+        } else if (m.kind === 'crocodile') {
+          const tailWig = Math.round(Math.sin(t * 2.2) * 1.5);
+          r(0, 5 + tailWig, 7, 4, '#14532d'); r(1, 6 + tailWig, 5, 2, '#22c55e');
+          r(6, 4, 14, 6, '#15803d'); r(7, 5, 12, 3, '#22c55e'); r(7, 8, 12, 2, '#bbf7d0');
+          r(19, 4, 9, 4, '#166534'); r(20, 8, 8, 2, '#4ade80');
+          r(21, 3, 2, 2, '#facc15'); r(25, 3, 2, 2, '#facc15');
+          r(21, 7, 1, 1, '#ffffff'); r(24, 7, 1, 1, '#ffffff'); r(27, 7, 1, 1, '#ffffff');
+          r(8, 10 - (step > 0 ? 1 : 0), 3, 2, '#14532d'); r(16, 10 - (step < 0 ? 1 : 0), 3, 2, '#14532d');
+        } else if (m.kind === 'yeti') {
+          const b = Math.round(Math.sin(t * 1.4) * 1);
+          r(4, 21 - (step > 0 ? 1 : 0), 7, 7, '#bae6fd'); r(17, 21 - (step < 0 ? 1 : 0), 7, 7, '#bae6fd');
+          r(3, 8 + b, 22, 14, '#e0f2fe'); r(5, 10 + b, 18, 10, '#f8fafc');
+          r(0, 9 + b, 4, 12, '#bae6fd'); r(24, 9 + b, 4, 12, '#bae6fd');
+          r(7, 1 + b, 14, 8, '#f8fafc'); r(9, 0 + b, 3, 2, '#38bdf8'); r(16, 0 + b, 3, 2, '#38bdf8');
+          r(16, 4 + b, 2, 2, '#0284c7'); r(19, 4 + b, 2, 2, '#0284c7');
+        } else if (m.kind === 'magma_crab') {
+          const cl = Math.round(Math.sin(t * 2.5) * 1);
+          for (let i = 0; i < 3; i++) r(3 + i * 5, 9 + ((i + (step > 0 ? 1 : 0)) % 2), 2, 5, '#7c2d12');
+          r(3, 4, 16, 7, '#c2410c'); r(5, 5, 12, 4, '#f97316'); r(8, 6, 6, 2, '#facc15');
+          r(0, 2 + cl, 4, 5, '#ea580c'); r(18, 2 + cl, 4, 5, '#ea580c');
+          r(14, 5, 2, 2, '#fef08a'); r(18, 5, 2, 2, '#fef08a');
+        } else if (m.kind === 'mantis') {
+          const a = Math.round(Math.sin(t * 2.4) * 1);
+          r(5, 12 - (step > 0 ? 1 : 0), 2, 6, '#3f6212'); r(11, 12 - (step < 0 ? 1 : 0), 2, 6, '#3f6212');
+          r(4, 6, 11, 6, '#65a30d'); r(6, 7, 7, 3, '#a3e635');
+          r(14, 2 + a, 5, 5, '#84cc16'); r(16, 3 + a, 2, 2, '#ef4444');
+          r(16, 7 + a, 3, 5, '#4d7c0f');
+        } else if (m.kind === 'boss_swamp_hydra') {
+          const w1 = Math.round(Math.sin(t * 2.1) * 2);
+          const w2 = Math.round(Math.cos(t * 2.1) * 2);
+          r(4, 26, 10, 10 - (step > 0 ? 2 : 0), '#14532d');
+          r(26, 26, 10, 10 - (step < 0 ? 2 : 0), '#14532d');
+          r(6, 14, 30, 14, '#15803d'); r(10, 16, 22, 10, '#22c55e');
+          r(12, 4 + w1, 7, 11, '#16a34a'); r(11, 0 + w1, 9, 6, '#4ade80'); r(16, 2 + w1, 2, 2, '#facc15');
+          r(23, 3 + w2, 7, 12, '#16a34a'); r(22, -1 + w2, 9, 6, '#4ade80'); r(27, 1 + w2, 2, 2, '#facc15');
         } else {
           ctx.fillStyle = m.color || '#f43f5e';
           ctx.fillRect(px, py, m.w, m.h);
@@ -3816,6 +4086,17 @@
         }
       }
 
+      function drawSoftLight(cx, cy, radius, innerRgba, outerRgba) {
+        if (radius <= 1) return;
+        const g = ctx.createRadialGradient(cx, cy, Math.max(1, radius * 0.1), cx, cy, radius);
+        g.addColorStop(0, innerRgba);
+        g.addColorStop(1, outerRgba);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       function renderScene() {
         if (!syncCanvasSize(false)) return;
         const sx = Math.floor(camX);
@@ -3828,6 +4109,7 @@
         const startTy = Math.max(0, Math.floor(sy / TILE) - 1);
         const endTy = Math.min(WORLD_H - 1, Math.ceil((sy + viewH) / TILE) + 1);
 
+        const lightSources = [];
         for (let ty = startTy; ty <= endTy; ty++) {
           for (let tx = startTx; tx <= endTx; tx++) {
             const id = getTile(tx, ty);
@@ -3835,6 +4117,9 @@
             const px = Math.floor(tx * TILE - sx);
             const py = Math.floor(ty * TILE - sy);
             drawTilePixelArt(id, px, py, worldTimeSec);
+            if (id === TILE_ID.LANTERN || id === TILE_ID.LAVA) {
+              lightSources.push({ id, tx, ty });
+            }
           }
         }
 
@@ -3897,33 +4182,67 @@
         drawProjectiles(sx, sy);
 
         const darkness = getNightDarkness();
-        if (darkness > 0.01) {
-          ctx.fillStyle = `rgba(3, 8, 22, ${darkness.toFixed(3)})`;
+
+        // М'яка підсвітка активного тайла цілі при наведенні/копанні/будівництві
+        if (!menuOpen) {
+          const aim = (miningState.tx !== -1 && miningState.ty !== -1) ? { tx: miningState.tx, ty: miningState.ty } : resolveAimTile();
+          if (isWithinReach(aim.tx, aim.ty)) {
+            const atx = Math.floor(aim.tx * TILE - sx);
+            const aty = Math.floor(aim.ty * TILE - sy);
+            const isMiningTarget = miningState.tx === aim.tx && miningState.ty === aim.ty && miningState.progress > 0;
+            ctx.save();
+            ctx.strokeStyle = isMiningTarget ? 'rgba(253, 224, 71, 0.92)' : 'rgba(186, 230, 253, 0.42)';
+            ctx.lineWidth = isMiningTarget ? 1.5 : 1;
+            ctx.strokeRect(atx + 0.5, aty + 0.5, TILE - 1, TILE - 1);
+            if (isMiningTarget) {
+              const barW = Math.max(2, Math.round((TILE - 4) * Math.min(1, miningState.progress)));
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+              ctx.fillRect(atx + 2, aty + TILE - 4, TILE - 4, 3);
+              ctx.fillStyle = '#facc15';
+              ctx.fillRect(atx + 2, aty + TILE - 4, barW, 3);
+            }
+            ctx.restore();
+          }
+        }
+
+        // Атмосферні іскри біля ліхтарів і лави у кадрі
+        for (let i = 0; i < lightSources.length; i++) {
+          const ls = lightSources[i];
+          const lx = (ls.tx + 0.5) * TILE - sx;
+          const ly = (ls.ty + 0.5) * TILE - sy;
+          const phase = (worldTimeSec * 2.4 + ls.tx * 0.7 + ls.ty * 1.3) % 1;
+          const driftX = Math.sin(worldTimeSec * 3.2 + ls.tx + i) * 4;
+          const driftY = -phase * 14;
+          if (ls.id === TILE_ID.LANTERN) {
+            drawSoftLight(lx, ly, 26 + Math.sin(worldTimeSec * 6 + i) * 2, 'rgba(253, 224, 71, 0.16)', 'rgba(251, 146, 60, 0)');
+            ctx.fillStyle = 'rgba(254, 240, 138, 0.75)';
+            ctx.fillRect(Math.floor(lx + driftX), Math.floor(ly - 4 + driftY), 1.5, 1.5);
+          } else if (ls.id === TILE_ID.LAVA) {
+            drawSoftLight(lx, ly, 22, 'rgba(249, 115, 22, 0.18)', 'rgba(220, 38, 38, 0)');
+            ctx.fillStyle = 'rgba(251, 146, 60, 0.85)';
+            ctx.fillRect(Math.floor(lx + driftX), Math.floor(ly - 5 + driftY), 2, 2);
+          }
+        }
+
+        // Плавні радіальні ореоли під час сутінків/ночі та під землею
+        const undergroundDarkness = player.y / TILE > SEA_LEVEL + 6 ? Math.min(0.58, 0.14 + ((player.y / TILE - (SEA_LEVEL + 6)) / 90) * 0.44) : 0;
+        const effectiveDarkness = Math.max(darkness, undergroundDarkness);
+        if (effectiveDarkness > 0.01) {
+          ctx.fillStyle = `rgba(3, 8, 22, ${effectiveDarkness.toFixed(3)})`;
           ctx.fillRect(0, 0, viewW, viewH);
 
           const pLightX = Math.floor(player.x + player.w * 0.5 - sx);
           const pLightY = Math.floor(player.y + player.h * 0.5 - sy);
-          ctx.fillStyle = 'rgba(253, 224, 71, 0.14)';
-          ctx.fillRect(pLightX - 26, pLightY - 26, 52, 52);
-          ctx.fillStyle = 'rgba(254, 249, 195, 0.22)';
-          ctx.fillRect(pLightX - 14, pLightY - 14, 28, 28);
+          drawSoftLight(pLightX, pLightY, 46, 'rgba(254, 249, 195, 0.24)', 'rgba(253, 224, 71, 0)');
 
-          for (let ty = startTy; ty <= endTy; ty++) {
-            for (let tx = startTx; tx <= endTx; tx++) {
-              const id = getTile(tx, ty);
-              if (id === TILE_ID.LANTERN) {
-                const lx = Math.floor((tx + 0.5) * TILE - sx);
-                const ly = Math.floor((ty + 0.5) * TILE - sy);
-                ctx.fillStyle = 'rgba(251, 146, 60, 0.22)';
-                ctx.fillRect(lx - 42, ly - 42, 84, 84);
-                ctx.fillStyle = 'rgba(253, 224, 71, 0.34)';
-                ctx.fillRect(lx - 20, ly - 20, 40, 40);
-              } else if (id === TILE_ID.LAVA) {
-                const vx = Math.floor((tx + 0.5) * TILE - sx);
-                const vy = Math.floor((ty + 0.5) * TILE - sy);
-                ctx.fillStyle = 'rgba(249, 115, 22, 0.24)';
-                ctx.fillRect(vx - 30, vy - 30, 60, 60);
-              }
+          for (let i = 0; i < lightSources.length; i++) {
+            const ls = lightSources[i];
+            const lx = Math.floor((ls.tx + 0.5) * TILE - sx);
+            const ly = Math.floor((ls.ty + 0.5) * TILE - sy);
+            if (ls.id === TILE_ID.LANTERN) {
+              drawSoftLight(lx, ly, 62, 'rgba(253, 224, 71, 0.30)', 'rgba(251, 146, 60, 0)');
+            } else if (ls.id === TILE_ID.LAVA) {
+              drawSoftLight(lx, ly, 48, 'rgba(251, 146, 60, 0.28)', 'rgba(234, 88, 12, 0)');
             }
           }
         }
